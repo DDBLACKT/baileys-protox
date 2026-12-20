@@ -12,7 +12,7 @@ Instale, use e não quebre a cabeça ligando o que já deveria vir ligado.
 ![base](https://img.shields.io/badge/base-Baileys%207.2.4-25D366)
 ![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
-![npm](https://img.shields.io/badge/npm-em%20breve-orange)
+[![npm](https://img.shields.io/npm/v/baileys-protox?logo=npm&label=npm)](https://www.npmjs.com/package/baileys-protox)
 
 [Instalação](#instalação) ·
 [Exemplo mínimo](#exemplo-mínimo) ·
@@ -25,7 +25,7 @@ Instale, use e não quebre a cabeça ligando o que já deveria vir ligado.
 > **Protox** é um protótipo em evolução contínua: acompanha as
 > atualizações do Baileys oficial, corrige o que precisa e segue
 > mudando — sempre inacabado, como o próprio Baileys.
-> Pacote npm: `baileys-protox`.
+> Pacote npm: [`baileys-protox`](https://www.npmjs.com/package/baileys-protox).
 
 > Biblioteca **não oficial**, sem afiliação com WhatsApp/Meta. Usar
 > cliente não oficial tem risco de restrição da conta — isso vale pra
@@ -35,8 +35,6 @@ Instale, use e não quebre a cabeça ligando o que já deveria vir ligado.
 ---
 
 ## Instalação
-
-Quando publicado no npm:
 
 ```bash
 npm install baileys-protox

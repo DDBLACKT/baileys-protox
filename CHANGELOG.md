@@ -3,7 +3,18 @@
 Formato honesto: cada versão separa o que foi **testado de verdade** do
 que foi **simulação** e do que **só o uso real prova**.
 
-## Não publicado — nome final: Baileys Protox (baileys-protox)
+## 0.1.0 — publicado no npm e no GitHub (2026-12-20)
+
+Primeira versão pública: `npm install baileys-protox`
+([npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox)),
+código e documentação em
+[github.com/DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox).
+Tarball conferido antes de publicar (22 arquivos, 32,7 kB, sem segredo);
+suíte local 32/32 e `npm run check` OK. O que só o uso real prova segue
+pendente: teste em painel com número secundário. Trusted publishing
+(publicação automática pelo GitHub) é o próximo passo de higiene.
+
+## Nome final: Baileys Protox (baileys-protox)
 
 Nome decidido pelo Ronaldo em 2026-12-20: **baileys-protox** (Protox),
 protótipo em evolução contínua acompanhando as atualizações do Baileys
@@ -21,7 +32,7 @@ Correções das pendências achadas na revisão da documentação:
 - Bindings iniciais do `createSafeLogger` passam pela mesma redação dos
   de `child(...)`.
 
-Testes novos cobrindo caches e bindings. Nada publicado no npm/GitHub.
+Testes novos cobrindo caches e bindings.
 
 ## Não publicado — documentação completa por tópicos
 

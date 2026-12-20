@@ -19,17 +19,16 @@ respostas que importam. Esta página existe pra responder direto.
 ## Estado atual (honesto)
 
 - **Nome:** `baileys-protox` (Baileys Protox) — protótipo em evolução
-  contínua, acompanhando as atualizações do Baileys oficial. A
-  disponibilidade no npm foi conferida na escolha do nome (livre na
-  consulta), mas o filtro de similaridade do npm só decide no `publish`.
-- **Ainda não publicado.** Não está no npm nem em registro público nenhum.
-  Hoje o uso é local (pasta do projeto / caminho no `package.json` do seu
-  bot). Qualquer página ou pessoa dizendo que já dá pra `npm install` este
-  pacote está errada.
+  contínua, acompanhando as atualizações do Baileys oficial.
+- **Publicado no npm** em 2026-12-20: a versão `0.1.0` está em
+  [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox)
+  e instala com `npm install baileys-protox`. O código-fonte e a
+  documentação completa vivem no GitHub
+  ([DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox)).
 - **Versão atual: `0.1.0`** (campo `version` do `package.json`), com trabalho
   posterior já registrado no `CHANGELOG.md` como "Não publicado" — ou seja,
-  o código atual já é mais que a 0.1.0, mas o número ainda não foi bumpado
-  porque não houve publicação. `0.x` aqui significa exatamente o que o
+  o código atual pode já ser mais que a 0.1.0 publicada, mas o número só
+  é bumpado numa publicação nova. `0.x` aqui significa exatamente o que o
   semver diz: API ainda pode mudar sem cerimônia.
 - **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.2.4`**, sem
   `^` nem `~` — a dependência é `"7.2.4"` cravada. O fork é uma camada fina
@@ -84,27 +83,18 @@ comportamento = patch; função nova ou troca de base do oficial = minor;
 quebra de API do fork = major (depois do 1.0). Enquanto for `0.x`, minor
 pode quebrar — leia o changelog antes de atualizar.
 
-## Se não configurar (não publicar)
+## Publicação
 
-Nada quebra: o pacote funciona localmente como está. Publicar é decisão do
-autor, com nome definitivo e aprovação específica — esta documentação não
-publica nada e não autoriza publicação.
+A primeira versão (`0.1.0`) foi publicada no npm em 2026-12-20, com o
+tarball conferido antes (`npm pack --dry-run`, conteúdo revisado) e conta
+com 2FA. Metadados do `package.json` (`repository`, `homepage`, `bugs`,
+autor, `publishConfig.access: public`) apontam pro GitHub.
 
-### O que falta pra publicar no npm (quando for a hora)
-
-- **Nome definitivo** escolhido e disponibilidade conferida no npm.
-- **Conta npm com 2FA** ativado — publicar biblioteca que lida com sessão de
-  WhatsApp sem 2FA é pedir pra conta ser tomada e o pacote virar vetor.
-- **Primeira publicação manual**, com o código real revisado na hora
-  (`npm publish` a partir da pasta, conferindo o conteúdo com
-  `npm pack --dry-run` antes). Automação vem depois que o processo manual
-  estiver provado.
-- **Depois:** trusted publishing (publicar a partir do CI com OIDC, sem
-  token guardado) e provenance (atestado de origem do pacote), que é o
-  padrão atual de higiene pra pacote público.
-- ~~Completar metadados do `package.json`~~ — feito: `repository`,
-  `homepage`, `bugs`, autor e `publishConfig.access: public` já estão
-  preenchidos apontando pro GitHub.
+Próximo passo de higiene, ainda pendente: **trusted publishing**
+(publicar a partir do GitHub Actions com OIDC, sem token guardado) e
+provenance (atestado de origem do pacote). A configuração é feita pelo
+autor na página do pacote no npm (Settings → Trusted Publisher →
+GitHub Actions, repositório `DDBLACKT/baileys-protox`).
 
 ### Arquivos que vão no pacote
 
@@ -118,8 +108,10 @@ de propósito: a documentação completa e os exemplos vivem no GitHub
 
 ## Erros comuns
 
-- **"Instalei do npm e veio outra coisa."** Este pacote não está no npm
-  ainda; se algo responde por nome parecido lá, não é este projeto.
+- **"Instalei do npm e veio outra coisa."** Confira o nome exato:
+  `baileys-protox`, mantenedor `ddblackt`, página em
+  [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox).
+  Nome parecido não é este projeto.
 - **Atualizar o oficial por conta própria** (`npm update` forçando base
   nova): o pin exato existe pra impedir isso. Base nova sem rodar a suíte é
   comportamento não testado.
