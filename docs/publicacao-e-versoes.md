@@ -102,18 +102,19 @@ publica nada e não autoriza publicação.
 - **Depois:** trusted publishing (publicar a partir do CI com OIDC, sem
   token guardado) e provenance (atestado de origem do pacote), que é o
   padrão atual de higiene pra pacote público.
-- Completar metadados do `package.json` que hoje não existem (`repository`,
-  `homepage`, autor) pra página do npm apontar pro lugar certo.
+- ~~Completar metadados do `package.json`~~ — feito: `repository`,
+  `homepage`, `bugs`, autor e `publishConfig.access: public` já estão
+  preenchidos apontando pro GitHub.
 
 ### Arquivos que vão no pacote
 
-O campo `files` do `package.json` hoje lista exatamente:
-`index.js`, `index.d.ts`, `src`, `README.md`, `CHANGELOG.md`, `LICENSE`,
-`docs`, `examples`.
+O campo `files` do `package.json` lista exatamente:
+`index.js`, `index.d.ts`, `src`, `README.md`, `CHANGELOG.md`, `LICENSE`.
 
-Ou seja: código, tipos, README, changelog, licença, documentação e
-exemplos vão no pacote — os links relativos do README pra `docs/`
-funcionam também dentro do npm. Só `test/` fica fora.
+Ou seja: só código, tipos, README, changelog e licença vão no tarball —
+pacote leve pra quem instala. `docs/`, `examples/` e `test/` ficam fora
+de propósito: a documentação completa e os exemplos vivem no GitHub
+(links no README), não precisam pesar em cada `npm install`.
 
 ## Erros comuns
 

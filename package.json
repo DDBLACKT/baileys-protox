@@ -1,4 +1,8 @@
 {
+  "author": "DDBLACKT",
+  "bugs": {
+    "url": "https://github.com/DDBLACKT/baileys-protox/issues"
+  },
   "dependencies": {
     "@whiskeysockets/baileys": "7.2.4"
   },
@@ -8,8 +12,8 @@
   },
   "exports": {
     ".": {
-      "default": "./index.js",
-      "types": "./index.d.ts"
+      "types": "./index.d.ts",
+      "default": "./index.js"
     }
   },
   "files": [
@@ -18,19 +22,29 @@
     "src",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "docs",
-    "examples"
+    "LICENSE"
   ],
+  "homepage": "https://github.com/DDBLACKT/baileys-protox#readme",
   "keywords": [
     "whatsapp",
+    "whatsapp-bot",
     "baileys",
     "whatsapp-web",
-    "bot"
+    "bot",
+    "fork",
+    "nodejs",
+    "protox"
   ],
   "license": "MIT",
   "main": "index.js",
   "name": "baileys-protox",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DDBLACKT/baileys-protox.git"
+  },
   "scripts": {
     "check": "node --check index.js && for f in src/*.js test/*.js examples/*.js; do node --check \"$f\" || exit 1; done && echo check-ok",
     "test": "node --test test/*.test.js"
