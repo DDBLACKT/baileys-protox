@@ -1,0 +1,41 @@
+{
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.2.4"
+  },
+  "description": "Baileys Protox — fork fino do Baileys em evolução contínua: padrão certo ligado, proteção invisível e funções que todo bot reimplementa.",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "default": "./index.js",
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs",
+    "examples"
+  ],
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "whatsapp-web",
+    "bot"
+  ],
+  "license": "MIT",
+  "main": "index.js",
+  "name": "baileys-protox",
+  "scripts": {
+    "check": "node --check index.js && for f in src/*.js test/*.js examples/*.js; do node --check \"$f\" || exit 1; done && echo check-ok",
+    "test": "node --test test/*.test.js"
+  },
+  "type": "module",
+  "types": "index.d.ts",
+  "version": "0.1.0"
+}

@@ -1,0 +1,278 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { LruCache, makeCacheStore } from '../src/lru.js';
+import { createSafeLogger, redactString } from '../src/logger.js';
+import { createReconnectPolicy, classifyDisconnect } from '../src/reconnect.js';
+import { GroupMetadataCache } from '../src/group-cache.js';
+import { MessageStore } from '../src/store.js';
+import { AlbumCache } from '../src/album.js';
+import { detectViewOnceUnavailable } from '../src/viewonce.js';
+import { createLidResolver, normalizeJid } from '../src/lid.js';
+import { resolveWaVersion, pickNewestVersion } from '../src/version.js';
+import { panelBotPreset } from '../src/preset.js';
+import { ChatPacer } from '../src/pacer.js';
+import { BIZ_NODE_V9, sendInteractive, ctaUrlContent } from '../src/interactive.js';
+import { buildSocketConfig } from '../src/config.js';
+import { attachForkFeatures } from '../src/attach.js';
+
+test('LRU respeita teto e TTL', () => {
+  let now = 0;
+  const c = new LruCache({ max: 2, ttlMs: 100, now: () => now });
+  c.set('a', 1); c.set('b', 2); c.get('a'); c.set('c', 3);
+  assert.equal(c.get('b'), undefined); // b era o menos recente
+  assert.equal(c.get('a'), 1);
+  now = 200;
+  assert.equal(c.get('a'), undefined); // expirou
+  const store = makeCacheStore({ max: 1 });
+  store.set('x', 9); store.set('y', 10);
+  assert.equal(store.get('x'), undefined);
+  assert.equal(store.get('y'), 10);
+});
+
+test('logger redige número, JID e segredo', () => {
+  const out = redactString('falha 5511999998888@s.whatsapp.net token=abc123 Bearer xyz.123 tel +5511988887777');
+  assert.ok(!out.includes('5511999998888'));
+  assert.ok(!out.includes('abc123'));
+  assert.ok(!out.includes('xyz.123'));
+  assert.ok(!out.includes('5511988887777'));
+  assert.ok(out.includes('***8888@s.whatsapp.net'));
+  const lines = [];
+  const log = createSafeLogger({ level: 'warn', sink: (l, p) => lines.push([l, p]) });
+  log.info('não deve sair');
+  log.warn({ jid: '5511999998888@lid', apiKey: 'segredo' });
+  assert.equal(lines.length, 1);
+  assert.ok(!JSON.stringify(lines).includes('segredo'));
+  assert.ok(!JSON.stringify(lines).includes('5511999998888'));
+});
+
+test('reconexão: fatal para, 515 imediato, backoff com teto', () => {
+  const policy = createReconnectPolicy({ random: () => 0.5 }); // jitter zero
+  for (const code of [401, 403, 411, 440]) {
+    assert.equal(classifyDisconnect(code), 'fatal');
+    assert.equal(policy({ statusCode: code, attempt: 1 }), false);
+  }
+  assert.equal(policy({ statusCode: 515, attempt: 1 }), 0);
+  assert.equal(policy({ statusCode: 408, attempt: 1 }), 1000);
+  assert.equal(policy({ statusCode: 408, attempt: 3 }), 4000);
+  assert.equal(policy({ statusCode: 408, attempt: 30 }), 60000); // teto
+});
+
+test('cache de grupo: single-flight, invalidação, callback do usuário manda', async () => {
+  let fetches = 0;
+  const cache = new GroupMetadataCache({});
+  cache.bindFetch(async (jid) => { fetches++; return { id: jid, subject: 'G' }; });
+  const [a, b, c] = await Promise.all([cache.get('1@g.us'), cache.get('1@g.us'), cache.get('1@g.us')]);
+  assert.equal(fetches, 1);
+  assert.equal(a.subject, 'G'); assert.equal(b, a); assert.equal(c, a);
+  await cache.get('1@g.us');
+  assert.equal(fetches, 1); // serviu do cache
+  cache.handleParticipantsUpdate({ id: '1@g.us' });
+  await cache.get('1@g.us');
+  assert.equal(fetches, 2); // invalidou e buscou de novo
+
+  const mine = new GroupMetadataCache({ userCallback: async () => ({ id: 'x', subject: 'meu' }) });
+  mine.bindFetch(async () => { throw new Error('não devia buscar'); });
+  assert.equal((await mine.get('1@g.us')).subject, 'meu');
+});
+
+test('store fiado no getMessage respeita fromMe e teto', async () => {
+  const store = new MessageStore({ maxMessages: 2 });
+  store.indexMessage({ key: { remoteJid: 'a@s.whatsapp.net', id: '1', fromMe: true }, message: { conversation: 'oi' } });
+  assert.deepEqual(await store.getMessage({ remoteJid: 'a@s.whatsapp.net', id: '1', fromMe: true }), { conversation: 'oi' });
+  assert.equal(await store.getMessage({ remoteJid: 'a@s.whatsapp.net', id: '1', fromMe: false }), undefined);
+  store.indexMessage({ key: { remoteJid: 'a@s.whatsapp.net', id: '2', fromMe: true }, message: {} });
+  store.indexMessage({ key: { remoteJid: 'a@s.whatsapp.net', id: '3', fromMe: true }, message: {} });
+  assert.equal(await store.getMessage({ remoteJid: 'a@s.whatsapp.net', id: '1', fromMe: true }), undefined);
+});
+
+test('álbum: filhos por parent, ordem, status honesto, expiração', () => {
+  let now = 0;
+  const album = new AlbumCache({ ttlMs: 1000, now: () => now });
+  const chat = '1@g.us';
+  album.indexMessage({ key: { remoteJid: chat, id: 'pai' }, message: { albumMessage: { expectedImageCount: 2, expectedVideoCount: 0 } } });
+  const child = (id, idx) => ({
+    key: { remoteJid: chat, id },
+    message: {
+      imageMessage: { mediaKey: 'k' },
+      messageContextInfo: { messageAssociation: { associationType: 1, parentMessageKey: { id: 'pai' }, messageIndex: idx } }
+    }
+  });
+  album.indexMessage(child('f2', 1));
+  let r = album.getAlbumMessages({ remoteJid: chat, id: 'pai' });
+  assert.equal(r.status, 'partial');
+  assert.equal(r.received, 1); assert.equal(r.expected, 2);
+  album.indexMessage(child('f1', 0));
+  album.indexMessage(child('f1', 0)); // duplicado não conta
+  r = album.getAlbumMessages({ remoteJid: chat, id: 'pai' });
+  assert.equal(r.status, 'complete');
+  assert.deepEqual(r.messages.map((m) => m.key.id), ['f1', 'f2']);
+  assert.equal(album.getAlbumMessages({ remoteJid: 'outro@g.us', id: 'pai' }).status, 'not-found');
+  now = 2000;
+  assert.equal(album.getAlbumMessages({ remoteJid: chat, id: 'pai' }).status, 'expired');
+});
+
+test('view-once indisponível detecta stub e ignora íntegra', () => {
+  assert.equal(detectViewOnceUnavailable({ key: { id: '1', isViewOnce: true } }).reason, 'stub-sem-mensagem');
+  assert.equal(detectViewOnceUnavailable({
+    key: { id: '2' },
+    message: { viewOnceMessageV2: { message: { imageMessage: {} } } }
+  }).reason, 'envelope-sem-midia');
+  assert.equal(detectViewOnceUnavailable({
+    key: { id: '3' },
+    message: { viewOnceMessageV2: { message: { imageMessage: { mediaKey: 'k' } } } }
+  }), null);
+  assert.equal(detectViewOnceUnavailable({ key: { id: '4' }, message: { conversation: 'oi' } }), null);
+});
+
+test('LID honesto: sem mapa não inventa número', async () => {
+  const semMapa = createLidResolver(null);
+  const r = await semMapa.resolve('123456789@lid');
+  assert.equal(r.known, false); assert.equal(r.phone, null);
+  const comMapa = createLidResolver({
+    getPNForLID: async () => '5511999998888@s.whatsapp.net',
+    getLIDForPN: async () => '123456789@lid'
+  });
+  const r2 = await comMapa.resolve('123456789:3@lid');
+  assert.equal(r2.phone, '5511999998888');
+  assert.equal(await comMapa.isSamePerson('123456789@lid', '5511999998888:1@s.whatsapp.net'), true);
+  assert.equal(await semMapa.isSamePerson('123456789@lid', '5511999998888@s.whatsapp.net'), false);
+  assert.equal(normalizeJid('5511:12@s.whatsapp.net'), '5511@s.whatsapp.net');
+});
+
+test('versão WA nunca regride, nem com busca velha', async () => {
+  assert.deepEqual(pickNewestVersion([[2, 3000, 1], [2, 3000, 9], null, 'lixo']), [2, 3000, 9]);
+  const dir = mkdtempSync(join(tmpdir(), 'fork-ver-'));
+  const cacheFile = join(dir, 'versao.json');
+  const v1 = await resolveWaVersion({ fallback: [2, 3000, 5], cacheFile, fetchLatest: async () => ({ version: [2, 3000, 9] }) });
+  assert.deepEqual(v1, [2, 3000, 9]);
+  const v2 = await resolveWaVersion({ fallback: [2, 3000, 5], cacheFile, fetchLatest: async () => ({ version: [2, 3000, 3] }) });
+  assert.deepEqual(v2, [2, 3000, 9]); // busca regrediu, cache segura
+  const v3 = await resolveWaVersion({ fallback: [2, 3000, 5], cacheFile, fetchLatest: async () => { throw new Error('sem rede'); } });
+  assert.deepEqual(v3, [2, 3000, 9]);
+});
+
+test('preset bot de painel e respeito ao usuário', () => {
+  const cfg = panelBotPreset({});
+  assert.equal(cfg.syncFullHistory, false);
+  assert.equal(cfg.markOnlineOnConnect, false);
+  assert.equal(cfg.shouldIgnoreJid('status@broadcast'), true);
+  assert.equal(cfg.shouldIgnoreJid('123@newsletter'), true);
+  assert.equal(cfg.shouldIgnoreJid('5511@s.whatsapp.net'), false);
+  assert.equal(cfg.shouldSyncHistoryMessage({ syncType: 0 }), true);
+  assert.equal(cfg.shouldSyncHistoryMessage({ syncType: 2 }), false); // FULL fora
+  const mine = panelBotPreset({ markOnlineOnConnect: true });
+  assert.equal(mine.markOnlineOnConnect, true); // usuário vence
+});
+
+test('pacer serializa por chat e espaça envios', async () => {
+  let now = 0;
+  const sleeps = [];
+  const pacer = new ChatPacer({
+    minIntervalMs: 100, now: () => now,
+    sleep: async (ms) => { sleeps.push(ms); now += ms; }
+  });
+  const order = [];
+  await Promise.all([
+    pacer.run('a@g.us', async () => order.push(1)),
+    pacer.run('a@g.us', async () => order.push(2)),
+    pacer.run('b@g.us', async () => order.push(3))
+  ]);
+  assert.deepEqual(order.filter((n) => n !== 3), [1, 2]);
+  assert.ok(sleeps.includes(100));
+});
+
+test('botão interativo relaya com nó v="9"', async () => {
+  assert.equal(BIZ_NODE_V9.content[0].content[0].attrs.v, '9');
+  let relayed = null;
+  const sock = {
+    user: { id: 'me@s.whatsapp.net' },
+    waUploadToServer: async () => {},
+    relayMessage: async (jid, message, opts) => { relayed = { jid, message, opts }; }
+  };
+  const generateWAMessage = async (jid, content) => ({ key: { id: 'MSG1', remoteJid: jid }, message: { interactiveMessage: content } });
+  const content = ctaUrlContent({ body: 'oi', buttonText: 'Abrir', url: 'https://exemplo.com' });
+  await sendInteractive(sock, '1@g.us', content, {}, { generateWAMessage });
+  assert.equal(relayed.opts.messageId, 'MSG1');
+  assert.equal(relayed.opts.additionalNodes[0].content[0].content[0].attrs.v, '9');
+  const params = JSON.parse(content.interactive.nativeFlow.buttons[0].buttonParamsJson);
+  assert.equal(params.url, 'https://exemplo.com');
+});
+
+test('buildSocketConfig liga padrão certo e respeita opt-out', async () => {
+  const { config, groupCache, store } = buildSocketConfig({ auth: {} }, { preset: 'panel-bot' });
+  assert.equal(config.autoConnect, false);
+  assert.equal(typeof config.reconnect, 'function');
+  assert.equal(config.syncFullHistory, false);
+  assert.equal(typeof config.cachedGroupMetadata, 'function');
+  assert.equal(typeof config.getMessage, 'function');
+  assert.ok(config.msgRetryCounterCache.get);
+  assert.deepEqual(config.transactionOpts, { maxCommitRetries: 10, delayBetweenTriesMs: 3000 });
+  const partial = buildSocketConfig({ transactionOpts: { maxCommitRetries: 3 } }, {});
+  assert.deepEqual(partial.config.transactionOpts, { maxCommitRetries: 3, delayBetweenTriesMs: 3000 });
+  const off = buildSocketConfig({ autoConnect: true }, {});
+  assert.equal(off.config.autoConnect, true); // modo compatível
+  const noReconnect = buildSocketConfig({}, { reconnect: false });
+  assert.equal(noReconnect.config.autoConnect, undefined);
+  assert.ok(groupCache && store);
+});
+
+test('attach: indexa mensagens, álbum e view-once via eventos', async () => {
+  const { groupCache, store, album } = buildSocketConfig({}, {});
+  const stubs = [];
+  const sock = {
+    ev: new EventEmitter(),
+    user: { id: 'me@s.whatsapp.net' },
+    groupMetadata: async (jid) => ({ id: jid, subject: 'Grupo' }),
+    sendMessage: async () => ({})
+  };
+  attachForkFeatures(sock, {
+    groupCache, store, album,
+    onViewOnceUnavailable: (s) => stubs.push(s),
+    generateWAMessage: async () => ({ key: { id: 'x' }, message: {} })
+  });
+  sock.ev.emit('messages.upsert', {
+    messages: [
+      { key: { remoteJid: '1@g.us', id: 'pai', fromMe: false }, message: { albumMessage: { expectedImageCount: 1 } } },
+      {
+        key: { remoteJid: '1@g.us', id: 'f1', fromMe: false },
+        message: { imageMessage: { mediaKey: 'k' }, messageContextInfo: { messageAssociation: { associationType: 1, parentMessageKey: { id: 'pai' } } } }
+      },
+      { key: { remoteJid: '1@g.us', id: 'vo', isViewOnce: true } }
+    ]
+  });
+  assert.equal(sock.getAlbumMessages({ remoteJid: '1@g.us', id: 'pai' }).status, 'complete');
+  assert.equal(stubs.length, 1);
+  assert.equal((await groupCache.get('1@g.us')).subject, 'Grupo');
+  sock.ev.emit('groups.update', [{ id: '1@g.us' }]);
+  assert.equal(groupCache.size, 0);
+  assert.equal(sock.fork.health().storeSize >= 2, true);
+});
+
+test('caches.max alcança callOfferCache e mediaCache', () => {
+  const padrao = buildSocketConfig({}, {}).config;
+  assert.equal(padrao.callOfferCache._lru.max, 200);
+  assert.equal(padrao.mediaCache._lru.max, 200);
+  assert.equal(padrao.msgRetryCounterCache._lru.max, 1000);
+  const ajustado = buildSocketConfig({}, { caches: { max: 42 } }).config;
+  for (const nome of ['msgRetryCounterCache', 'userDevicesCache', 'callOfferCache',
+    'placeholderResendCache', 'mediaCache', 'scheduledMessageCache']) {
+    assert.equal(ajustado[nome]._lru.max, 42, nome);
+  }
+});
+
+test('bindings iniciais do logger seguro passam pela redação', () => {
+  const linhas = [];
+  const log = createSafeLogger({
+    level: 'info',
+    sink: (nivel, payload) => linhas.push(payload),
+    bindings: { dono: '5511999991234@s.whatsapp.net', apiKey: 'segredo' }
+  });
+  log.info('oi');
+  assert.equal(linhas[0].dono, '***1234@s.whatsapp.net');
+  assert.equal(linhas[0].apiKey, '***');
+});
