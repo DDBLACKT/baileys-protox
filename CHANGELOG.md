@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.1.1 — 2026-12-21
+
+- Canal por link: `sock.fork.resolveChannelJid(link)` resolve o JID de `whatsapp.com/channel/...` mesmo quando o oficial retorna null (issue WhiskeySockets/Baileys#3174).
+- Dedupe de mensagens reentregues: `sock.fork.seenMessages.filter(messages)` com teto e validade (issue #2123 / PR #3116).
+- FAQ: solução do ERESOLVE com better-sqlite3 13 (issue #3217).
+
 Formato honesto: cada versão separa o que foi **testado de verdade** do
 que foi **simulação** e do que **só o uso real prova**.
 
