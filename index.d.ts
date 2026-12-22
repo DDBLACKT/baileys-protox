@@ -374,3 +374,17 @@ export declare function printQrToTerminal(
     write?: (text: string) => void;
   }
 ): Promise<boolean>;
+
+// --- canal por link e dedupe (correções da comunidade) ---------------------
+
+export declare function extractChannelInvite(input: string): string | null;
+export declare function channelJidFromMexResult(result: unknown): string | null;
+export declare function resolveChannelJid(
+  sock: any, input: string, opts?: { queryId?: string }
+): Promise<string | null>;
+export declare function messageDedupeKey(msg: any): string | null;
+export declare class SeenMessages {
+  constructor(opts?: { max?: number; ttlMs?: number });
+  isDuplicate(msg: any): boolean;
+  filter(messages?: any[]): any[];
+}

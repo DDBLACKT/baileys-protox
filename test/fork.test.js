@@ -276,3 +276,39 @@ test('bindings iniciais do logger seguro passam pela redação', () => {
   assert.equal(linhas[0].dono, '***1234@s.whatsapp.net');
   assert.equal(linhas[0].apiKey, '***');
 });
+
+import { extractChannelInvite, channelJidFromMexResult, resolveChannelJid } from '../src/newsletter.js';
+import { SeenMessages } from '../src/dedupe.js';
+
+test('canal por link: extrai convite e resolve com fallback MEX (#3174)', async () => {
+  assert.equal(extractChannelInvite('https://whatsapp.com/channel/0029Vb9Sh8BB4hdb2umDP93p'), '0029Vb9Sh8BB4hdb2umDP93p');
+  assert.equal(extractChannelInvite('oi'), null);
+  const binario = { content: [{ tag: 'result', content: Buffer.from('\x04lixo120363123456789012@newsletterfim', 'latin1') }] };
+  assert.equal(channelJidFromMexResult(binario), '120363123456789012@newsletter');
+  const json = { content: [{ tag: 'result', content: JSON.stringify({ data: { xwa2_newsletter: { id: '120363999999999999' } } }) }] };
+  assert.equal(channelJidFromMexResult(json), '120363999999999999@newsletter');
+  // oficial retorna null (bug relatado) -> MEX manual resolve
+  const sock = {
+    newsletterMetadata: async () => null,
+    generateMessageTag: () => 'tag1',
+    query: async (node) => {
+      assert.equal(node.content[0].attrs.query_id, '123');
+      return binario;
+    }
+  };
+  assert.equal(await resolveChannelJid(sock, 'https://whatsapp.com/channel/0029Vb9Sh8BB4hdb2umDP93p', { queryId: '123' }),
+    '120363123456789012@newsletter');
+  // sem query_id não chuta
+  assert.equal(await resolveChannelJid(sock, 'https://whatsapp.com/channel/0029Vb9Sh8BB4hdb2umDP93p'), null);
+  assert.equal(await resolveChannelJid(sock, '120363111111111111@newsletter'), '120363111111111111@newsletter');
+});
+
+test('dedupe: reentrega da mesma mensagem é duplicada, outro chat não', () => {
+  const seen = new SeenMessages({ max: 10 });
+  const msg = { key: { remoteJid: '1@g.us', participant: '2@s.whatsapp.net', id: 'ABC', fromMe: false } };
+  assert.equal(seen.isDuplicate(msg), false);
+  assert.equal(seen.isDuplicate({ key: { ...msg.key, fromMe: true } }), true);
+  assert.equal(seen.isDuplicate({ key: { ...msg.key, remoteJid: '3@g.us' } }), false);
+  assert.equal(seen.filter([msg, { key: { remoteJid: '1@g.us', id: 'XYZ' } }]).length, 1);
+  assert.equal(seen.isDuplicate({}), false);
+});

@@ -49,3 +49,4 @@ exemplo, todas as opções, erros comuns e limites honestos.
   sem link inserido, sem telemetria; e os riscos honestos.
 - [Publicação e versões](publicacao-e-versoes.md) — base pinada,
   versionamento e como publicar no npm.
+- [Canal por link e mensagens duplicadas](canal-por-link-e-dedupe.md)

@@ -120,3 +120,18 @@ lá, desconfie de qualquer fork que prometa "resolver" 463.
   português; a causa em si é do WhatsApp.
 - Se o sintoma não está aqui, guarde o código, a mensagem do erro e o
   que o bot estava fazendo — sem isso, qualquer diagnóstico é chute.
+
+
+## `ERESOLVE` com better-sqlite3 13
+
+O Baileys 7.2.4 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
+([#3217](https://github.com/WhiskeySockets/Baileys/issues/3217)); app que
+já usa better-sqlite3 13 não instala sem override no **seu** package.json:
+
+```json
+"overrides": { "@whiskeysockets/baileys": { "better-sqlite3": "$better-sqlite3" } }
+```
+
+Override só vale na raiz do seu projeto — nenhum fork consegue declarar
+isso por você. O relato da issue testou a suíte de auth SQLite do oficial
+com a 13 (22/22); mesmo assim, confira sua sessão depois de atualizar.

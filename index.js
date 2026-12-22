@@ -2,7 +2,7 @@
 // sem reescrever cripto/protocolo. Arquitetura de fork fino: camada
 // própria em src/, oficial como dependência — rebase é trocar a versão
 // pinada e rodar os testes. Ver README pra justificativa completa.
-import makeOfficialWASocket, { generateWAMessage } from '@whiskeysockets/baileys';
+import makeOfficialWASocket, { generateWAMessage, QueryIds } from '@whiskeysockets/baileys';
 import { buildSocketConfig } from './src/config.js';
 import { attachForkFeatures } from './src/attach.js';
 
@@ -19,7 +19,8 @@ export function makeWASocket(userConfig = {}, forkOpts = {}) {
     onViewOnceUnavailable: forkOpts.onViewOnceUnavailable,
     pacer: forkOpts.pacer,
     pairing: forkOpts.pairing,
-    generateWAMessage
+    generateWAMessage,
+    newsletterQueryId: QueryIds?.METADATA
   });
   if (config.autoConnect === false && !forkOpts.manualConnect) {
     sock.connect().catch((err) => config.logger?.error?.({ err }, 'falha ao conectar'));
@@ -45,3 +46,5 @@ export { updateProfilePicture, makeProfileJpeg, makeThumbnailJpeg } from './src/
 export { sendInteractive, ctaUrlContent, BIZ_NODE_V9 } from './src/interactive.js';
 export { createPairingHelper, normalizePairingConfig, normalizePairingPhoneNumber, formatPairingCode,
   validateCustomPairingCode, explainPairingError, printQrToTerminal, PairingError } from './src/pairing.js';
+export { extractChannelInvite, channelJidFromMexResult, resolveChannelJid } from './src/newsletter.js';
+export { SeenMessages, messageDedupeKey } from './src/dedupe.js';

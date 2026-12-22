@@ -3,6 +3,23 @@
 Formato honesto: cada versão separa o que foi **testado de verdade** do
 que foi **simulação** e do que **só o uso real prova**.
 
+## Não publicado — correções vindas da comunidade (2026-12-21)
+
+Verificação nas issues/PRs abertos do WhiskeySockets/Baileys:
+
+- **Canal por link** (`sock.fork.resolveChannelJid`): workaround da issue
+  #3174 — `newsletterMetadata('invite', ...)` retorna null pro código de
+  `whatsapp.com/channel/...`; fallback com query MEX manual lendo o JID
+  de JSON ou binário. Doc nova: `docs/canal-por-link-e-dedupe.md`.
+- **Mensagens duplicadas** (`sock.fork.seenMessages`): filtro explícito
+  de reentrega (#2123; PR #3116 ainda aberto no oficial), com teto e TTL.
+- **FAQ**: `ERESOLVE` com better-sqlite3 13 (#3217) e o override na raiz.
+
+Testado de verdade: suíte local 34/34 (2 testes novos, socket simulado)
+e `npm run check`. Simulação: respostas MEX JSON/binário montadas à mão.
+Só o uso real prova: resolver canal de verdade numa sessão conectada.
+Não publicado no npm nesta rodada.
+
 ## 0.1.0 — publicado no npm e no GitHub (2026-12-20)
 
 Primeira versão pública: `npm install baileys-protox`

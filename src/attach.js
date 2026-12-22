@@ -8,13 +8,16 @@ import { sendInteractive, ctaUrlContent } from './interactive.js';
 import { updateProfilePicture, makeProfileJpeg, makeThumbnailJpeg } from './photo.js';
 import { ChatPacer, pacedSendMessage } from './pacer.js';
 import { createPairingHelper } from './pairing.js';
+import { resolveChannelJid } from './newsletter.js';
+import { SeenMessages } from './dedupe.js';
 
 export function attachForkFeatures(sock, {
   groupCache, store, album,
   onViewOnceUnavailable,
   pacer: pacerOpts,
   pairing: pairingOpts,
-  generateWAMessage
+  generateWAMessage,
+  newsletterQueryId
 } = {}) {
   if (groupCache && sock.groupMetadata) {
     groupCache.bindFetch((jid) => sock.groupMetadata(jid));
@@ -67,6 +70,8 @@ export function attachForkFeatures(sock, {
     updateProfilePicture: (targetJid, buffer, opts) =>
       updateProfilePicture(sock, targetJid, buffer, opts),
     makeProfileJpeg, makeThumbnailJpeg,
+    resolveChannelJid: (input) => resolveChannelJid(sock, input, { queryId: newsletterQueryId }),
+    seenMessages: new SeenMessages(),
     health: () => ({
       connected: !!sock.user,
       groupCacheSize: groupCache?.size ?? 0,
