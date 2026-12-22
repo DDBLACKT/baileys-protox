@@ -20,15 +20,15 @@ respostas que importam. Esta página existe pra responder direto.
 
 - **Nome:** `baileys-protox` (Baileys Protox) — protótipo em evolução
   contínua, acompanhando as atualizações do Baileys oficial.
-- **Publicado no npm**: `0.1.0` em 2026-12-20 e `0.1.1` em 2026-12-21, em
+- **Publicado no npm**: `0.1.0` em 2026-12-20, `0.1.1` em 2026-12-21 e
+  `0.2.0` em 2026-12-22, em
   [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox),
   instala com `npm install baileys-protox`. O código-fonte e a
   documentação completa vivem no GitHub
   ([DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox)).
-- **Versão atual do repositório: `0.2.0`** (campo `version` do
-  `package.json`, base oficial 7.3.0), subida no GitHub em 2026-12-22;
-  a publicação dela no npm é um passo separado do autor — até lá, o
-  `latest` do npm continua sendo a `0.1.1` (base 7.2.4). `0.x` aqui
+- **Versão atual: `0.2.0`** (campo `version` do `package.json`, base
+  oficial 7.3.0), no GitHub e como `latest` do npm desde 2026-12-22.
+  `0.x` aqui
   significa exatamente o que o semver diz: API ainda pode mudar sem
   cerimônia.
 - **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.3.0`**, sem
@@ -73,7 +73,7 @@ pra baixar a versão nova do oficial:
 
 | Item | Valor atual | O que significa |
 | --- | --- | --- |
-| Versão do fork | `0.2.0` (repositório; npm `latest` ainda `0.1.1`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
+| Versão do fork | `0.2.0` (GitHub e npm `latest`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
 | Base oficial | `@whiskeysockets/baileys` `7.3.0` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
 | Declaração da base | `package.json` (`dependencies`) + `CHANGELOG.md` | Quem quiser saber "o que tem dentro" olha esses dois lugares; a intenção é que a base apareça também na descrição/release quando houver publicação. |
 | Node | `>=20` | `engines` do `package.json`. |

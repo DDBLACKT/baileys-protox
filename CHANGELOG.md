@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — 2026-12-22 (GitHub; publicação no npm é passo separado)
+## 0.2.0 — 2026-12-22
 
 **Base oficial nova: `@whiskeysockets/baileys` 7.2.4 → 7.3.0** (pin exato,
 lançada em 2026-12-22). Bump minor do fork porque troca de base muda
