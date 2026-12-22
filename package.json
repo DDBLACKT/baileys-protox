@@ -4,7 +4,7 @@
     "url": "https://github.com/DDBLACKT/baileys-protox/issues"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.2.4"
+    "@whiskeysockets/baileys": "7.3.0"
   },
   "description": "Baileys Protox — fork fino do Baileys em evolução contínua: padrão certo ligado, proteção invisível e funções que todo bot reimplementa.",
   "engines": {
@@ -51,5 +51,5 @@
   },
   "type": "module",
   "types": "index.d.ts",
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

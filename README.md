@@ -8,8 +8,8 @@ Fork fino do [Baileys](https://github.com/WhiskeySockets/Baileys) oficial —
 a proteção é invisível e as funções que todo bot reimplementa já vêm prontas.
 Instale, use e não quebre a cabeça ligando o que já deveria vir ligado.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue)
-![base](https://img.shields.io/badge/base-Baileys%207.2.4-25D366)
+![versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
+![base](https://img.shields.io/badge/base-Baileys%207.3.0-25D366)
 ![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
 [![npm](https://img.shields.io/npm/v/baileys-protox?logo=npm&label=npm)](https://www.npmjs.com/package/baileys-protox)
@@ -43,7 +43,7 @@ npm install baileys-protox
 | Requisito | Detalhe |
 |---|---|
 | Node | 20 ou mais novo |
-| Dependências | só o Baileys oficial, pinado em 7.2.4 |
+| Dependências | só o Baileys oficial, pinado em 7.3.0 |
 | FFmpeg | opcional — só pra foto de perfil/thumbnail sem sharp/jimp (painel de bot normalmente já tem; sem ele, só essa função falha com erro claro) |
 
 ## Exemplo mínimo
@@ -77,9 +77,9 @@ O oficial já tem quase todos os mecanismos — o problema é o padrão vir
 desligado, sem teto ou exigindo fiação manual. Aqui o padrão certo já
 vem ligado:
 
-| Item | Baileys oficial 7.2.4 | Baileys Protox |
+| Item | Baileys oficial 7.3.0 | Baileys Protox |
 |---|---|---|
-| **Botão interativo** | nó sem `v="9"`, botão não renderiza no celular | [`sendCtaUrl` / `sendInteractive`](docs/botoes-interativos.md) renderiza (provado em Android real) |
+| **Botão interativo** | na 7.3.0 o oficial corrigiu o nó `v="9"` e manda botão/lista/offer sozinho | [`sendCtaUrl` / `sendInteractive`](docs/botoes-interativos.md) delega pro `sendMessage` oficial e aceita o formato antigo do fork |
 | **Cache de grupo** | callback vazio, 1 IQ ao vivo por mensagem de grupo até `rate-overlimit` | [cache interno ligado](docs/cache-de-grupo.md): single-flight, invalidação por evento, teto LRU. Seu callback, se fornecer, manda |
 | **Reconexão** | socket morre a cada queda; política boa existe mas vem desligada | [embutida](docs/reconexao.md): backoff + jitter, para em 401/403/411/440 |
 | **`getMessage`** | vazio → "aguardando esta mensagem" | [store enxuto com teto](docs/store-getmessage.md) já fiado |

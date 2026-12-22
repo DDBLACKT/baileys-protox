@@ -11,6 +11,7 @@ export const FATAL_DISCONNECT_CODES = new Set([401, 403, 411, 440]);
 export function classifyDisconnect(statusCode) {
   if (FATAL_DISCONNECT_CODES.has(statusCode)) return 'fatal';
   if (statusCode === 515) return 'restart'; // restartRequired: reconectar já
+  if (statusCode === 463) return 'restricted'; // timelock do servidor: esperar muito, não martelar
   return 'retry';
 }
 
@@ -32,8 +33,11 @@ export function createReconnectPolicy({
   jitterRatio = 0.3,
   maxAttempts = Infinity,
   immediateRestartAttempts = 2,
+  restrictedBaseDelayMs = 5 * 60_000,
+  restrictedMaxDelayMs = 30 * 60_000,
   random = Math.random,
-  onFatal
+  onFatal,
+  onRestricted
 } = {}) {
   return (context = {}) => {
     const { statusCode, attempt = 1, initiatedBy, isLoggedIn } = context;
@@ -43,6 +47,14 @@ export function createReconnectPolicy({
       return false;
     }
     if (attempt > maxAttempts) return false;
+    if (kind === 'restricted') {
+      // 463 é restrição temporária do servidor (timelock): reconectar
+      // rápido não levanta e pode prolongar. Espera longa e crescente.
+      onRestricted?.(context);
+      const exp = Math.min(restrictedMaxDelayMs, restrictedBaseDelayMs * factor ** (attempt - 1));
+      const jitter = exp * jitterRatio * (random() * 2 - 1);
+      return Math.max(restrictedBaseDelayMs, Math.round(exp + jitter));
+    }
     if (kind === 'restart') {
       if (attempt <= immediateRestartAttempts) return 0;
       // 515 em sequência não é mais "reinício pós-pareamento": espera.

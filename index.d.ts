@@ -166,7 +166,7 @@ export declare function redactValue(value: unknown, depth?: number): unknown;
 // --- reconexão ------------------------------------------------------------
 
 export declare const FATAL_DISCONNECT_CODES: Set<number>;
-export declare function classifyDisconnect(statusCode?: number): 'fatal' | 'restart' | 'retry';
+export declare function classifyDisconnect(statusCode?: number): 'fatal' | 'restart' | 'restricted' | 'retry';
 
 export interface ReconnectContext {
   error?: unknown;
@@ -184,7 +184,10 @@ export interface ReconnectPolicyOptions {
   maxAttempts?: number;
   immediateRestartAttempts?: number;
   random?: () => number;
+  restrictedBaseDelayMs?: number;
+  restrictedMaxDelayMs?: number;
   onFatal?: (ctx: ReconnectContext) => void;
+  onRestricted?: (ctx: ReconnectContext) => void;
 }
 export declare function createReconnectPolicy(
   opts?: ReconnectPolicyOptions
@@ -264,9 +267,11 @@ export interface LidResolution {
 export interface LidResolver {
   resolve(jid: string): Promise<LidResolution>;
   isSamePerson(a: string, b: string): Promise<boolean>;
+  isMe(jid: string): Promise<boolean>;
 }
 export declare function createLidResolver(
-  lidMappingOrFn: unknown | (() => unknown)
+  lidMappingOrFn: unknown | (() => unknown),
+  getSelf?: { id?: string; lid?: string } | (() => { id?: string; lid?: string } | undefined)
 ): LidResolver;
 
 // --- versão do WhatsApp Web ------------------------------------------------
@@ -279,7 +284,8 @@ export declare function saveCachedVersion(cacheFile: string, version: WaVersion)
 export declare function resolveWaVersion(opts?: {
   fallback?: WaVersion;
   cacheFile?: string;
-  fetchLatest?: () => Promise<WaVersion | { version: WaVersion }>;
+  fetchLatest?: () => Promise<WaVersion | { version: WaVersion; isLatest?: boolean }>;
+  onStaleFetch?: (result: { version: WaVersion; isLatest?: boolean }) => void;
 }): Promise<WaVersion | null>;
 
 // --- preset bot de painel --------------------------------------------------
@@ -330,13 +336,19 @@ export interface BizNode {
   attrs: Record<string, string>;
   content?: BizNode[];
 }
+/** @deprecated Na base 7.3.0 o oficial já emite este nó no sendMessage. */
 export declare const BIZ_NODE_V9: BizNode;
+
+/** Normaliza o formato antigo do fork (body/footer { text }) pro da base 7.3.0. */
+export declare function normalizeInteractiveContent(
+  content: Record<string, unknown>
+): Record<string, unknown>;
 
 export declare function sendInteractive(
   sock: any,
   jid: string,
   content: Record<string, unknown>,
-  options?: { quoted?: unknown },
+  options?: Record<string, unknown>,
   deps?: { generateWAMessage?: (...args: any[]) => Promise<any> }
 ): Promise<unknown>;
 
@@ -388,3 +400,15 @@ export declare class SeenMessages {
   isDuplicate(msg: any): boolean;
   filter(messages?: any[]): any[];
 }
+
+// --- stub de decrypt (Bad MAC) ----------------------------------------------
+
+export interface DecryptStub {
+  type: 'bad-mac' | 'no-session' | 'key-reused' | 'prekey' | 'decrypt';
+  key: unknown;
+  remoteJid: string | null;
+  participant: string | null;
+  stubParameters: unknown[];
+}
+export declare function classifyDecryptError(texto: unknown): DecryptStub['type'] | null;
+export declare function detectDecryptStub(msg: unknown): DecryptStub | null;

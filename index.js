@@ -17,6 +17,7 @@ export function makeWASocket(userConfig = {}, forkOpts = {}) {
   attachForkFeatures(sock, {
     groupCache, store, album,
     onViewOnceUnavailable: forkOpts.onViewOnceUnavailable,
+    onDecryptStub: forkOpts.onDecryptStub,
     pacer: forkOpts.pacer,
     pairing: forkOpts.pairing,
     generateWAMessage,
@@ -43,8 +44,9 @@ export { resolveWaVersion, pickNewestVersion, compareVersion } from './src/versi
 export { panelBotPreset, isIgnoredBotJid } from './src/preset.js';
 export { ChatPacer, pacedSendMessage } from './src/pacer.js';
 export { updateProfilePicture, makeProfileJpeg, makeThumbnailJpeg } from './src/photo.js';
-export { sendInteractive, ctaUrlContent, BIZ_NODE_V9 } from './src/interactive.js';
+export { sendInteractive, ctaUrlContent, normalizeInteractiveContent, BIZ_NODE_V9 } from './src/interactive.js';
 export { createPairingHelper, normalizePairingConfig, normalizePairingPhoneNumber, formatPairingCode,
   validateCustomPairingCode, explainPairingError, printQrToTerminal, PairingError } from './src/pairing.js';
 export { extractChannelInvite, channelJidFromMexResult, resolveChannelJid } from './src/newsletter.js';
 export { SeenMessages, messageDedupeKey } from './src/dedupe.js';
+export { detectDecryptStub, classifyDecryptError } from './src/decrypt.js';

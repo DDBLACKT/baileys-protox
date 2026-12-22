@@ -16,7 +16,7 @@ import { createLidResolver, normalizeJid } from '../src/lid.js';
 import { resolveWaVersion, pickNewestVersion } from '../src/version.js';
 import { panelBotPreset } from '../src/preset.js';
 import { ChatPacer } from '../src/pacer.js';
-import { BIZ_NODE_V9, sendInteractive, ctaUrlContent } from '../src/interactive.js';
+import { BIZ_NODE_V9, sendInteractive, ctaUrlContent, normalizeInteractiveContent } from '../src/interactive.js';
 import { buildSocketConfig } from '../src/config.js';
 import { attachForkFeatures } from '../src/attach.js';
 
@@ -186,21 +186,48 @@ test('pacer serializa por chat e espaça envios', async () => {
   assert.ok(sleeps.includes(100));
 });
 
-test('botão interativo relaya com nó v="9"', async () => {
+test('botão interativo delega pro sendMessage oficial (base 7.3.0 já emite v="9")', async () => {
   assert.equal(BIZ_NODE_V9.content[0].content[0].attrs.v, '9');
-  let relayed = null;
+  let sent = null;
   const sock = {
+    user: { id: 'me@s.whatsapp.net' },
+    sendMessage: async (jid, content, opts) => { sent = { jid, content, opts }; return { key: { id: 'MSG1' } }; }
+  };
+  const content = ctaUrlContent({ title: 'Menu', body: 'oi', footer: 'rodapé', buttonText: 'Abrir', url: 'https://exemplo.com' });
+  // formato da 7.3.0: body/footer string, botão tipado
+  assert.equal(content.interactive.body, 'oi');
+  assert.equal(content.interactive.footer, 'rodapé');
+  assert.deepEqual(content.interactive.header, { title: 'Menu', subtitle: undefined });
+  assert.deepEqual(content.interactive.nativeFlow.buttons[0],
+    { type: 'cta_url', text: 'Abrir', url: 'https://exemplo.com', merchantUrl: 'https://exemplo.com' });
+  const quoted = { key: { id: 'Q1' } };
+  const out = await sendInteractive(sock, '1@g.us', content, { quoted });
+  assert.equal(out.key.id, 'MSG1');
+  assert.equal(sent.jid, '1@g.us');
+  assert.equal(sent.opts.quoted, quoted);
+  // formato antigo do fork (body/footer { text }) é normalizado
+  const legacy = { interactive: {
+    header: { title: 'T', hasMediaAttachment: false },
+    body: { text: 'corpo' }, footer: { text: 'pé' },
+    nativeFlow: { buttons: [{ name: 'cta_url', buttonParamsJson: '{}' }], messageVersion: 1 }
+  } };
+  const norm = normalizeInteractiveContent(legacy);
+  assert.equal(norm.interactive.body, 'corpo');
+  assert.equal(norm.interactive.footer, 'pé');
+  assert.equal('hasMediaAttachment' in norm.interactive.header, false);
+  await sendInteractive(sock, '1@g.us', legacy, {});
+  assert.equal(sent.content.interactive.body, 'corpo');
+  // compatibilidade: socket sem sendMessage relaya com o nó v="9"
+  let relayed = null;
+  const relaySock = {
     user: { id: 'me@s.whatsapp.net' },
     waUploadToServer: async () => {},
     relayMessage: async (jid, message, opts) => { relayed = { jid, message, opts }; }
   };
-  const generateWAMessage = async (jid, content) => ({ key: { id: 'MSG1', remoteJid: jid }, message: { interactiveMessage: content } });
-  const content = ctaUrlContent({ body: 'oi', buttonText: 'Abrir', url: 'https://exemplo.com' });
-  await sendInteractive(sock, '1@g.us', content, {}, { generateWAMessage });
-  assert.equal(relayed.opts.messageId, 'MSG1');
+  const generateWAMessage = async (jid, c) => ({ key: { id: 'MSG2', remoteJid: jid }, message: { interactiveMessage: c } });
+  await sendInteractive(relaySock, '1@g.us', content, {}, { generateWAMessage });
+  assert.equal(relayed.opts.messageId, 'MSG2');
   assert.equal(relayed.opts.additionalNodes[0].content[0].content[0].attrs.v, '9');
-  const params = JSON.parse(content.interactive.nativeFlow.buttons[0].buttonParamsJson);
-  assert.equal(params.url, 'https://exemplo.com');
 });
 
 test('buildSocketConfig liga padrão certo e respeita opt-out', async () => {
@@ -279,6 +306,8 @@ test('bindings iniciais do logger seguro passam pela redação', () => {
 
 import { extractChannelInvite, channelJidFromMexResult, resolveChannelJid } from '../src/newsletter.js';
 import { SeenMessages } from '../src/dedupe.js';
+import { detectDecryptStub, classifyDecryptError } from '../src/decrypt.js';
+import { createLidResolver as criarLid } from '../src/lid.js';
 
 test('canal por link: extrai convite e resolve com fallback MEX (#3174)', async () => {
   assert.equal(extractChannelInvite('https://whatsapp.com/channel/0029Vb9Sh8BB4hdb2umDP93p'), '0029Vb9Sh8BB4hdb2umDP93p');
@@ -311,4 +340,34 @@ test('dedupe: reentrega da mesma mensagem é duplicada, outro chat não', () => 
   assert.equal(seen.isDuplicate({ key: { ...msg.key, remoteJid: '3@g.us' } }), false);
   assert.equal(seen.filter([msg, { key: { remoteJid: '1@g.us', id: 'XYZ' } }]).length, 1);
   assert.equal(seen.isDuplicate({}), false);
+});
+
+test('463 restricted: espera longa crescente, não martela nem desiste', () => {
+  assert.equal(classifyDisconnect(463), 'restricted');
+  let avisou = 0;
+  const policy = createReconnectPolicy({ random: () => 0.5, onRestricted: () => avisou++ });
+  const d1 = policy({ statusCode: 463, attempt: 1, isLoggedIn: true });
+  const d2 = policy({ statusCode: 463, attempt: 2, isLoggedIn: true });
+  assert.ok(d1 >= 5 * 60_000 && d2 > d1 && d2 <= 30 * 60_000);
+  assert.equal(avisou, 2);
+});
+
+test('isMe: compara número e LID do próprio bot, sem chutar', async () => {
+  const lid = criarLid(null, () => ({ id: '5511999998888:3@s.whatsapp.net', lid: '123456789@lid' }));
+  assert.equal(await lid.isMe('5511999998888@s.whatsapp.net'), true);
+  assert.equal(await lid.isMe('123456789:1@lid'), true);
+  assert.equal(await lid.isMe('5511000000000@s.whatsapp.net'), false);
+  const semSelf = criarLid(null, () => undefined);
+  assert.equal(await semSelf.isMe('5511999998888@s.whatsapp.net'), false);
+});
+
+test('decrypt stub: BadMac novo e Bad MAC antigo, mensagem normal passa', () => {
+  assert.equal(classifyDecryptError('Session error: Bad MAC'), 'bad-mac');
+  assert.equal(classifyDecryptError('BadMac'), 'bad-mac');
+  assert.equal(classifyDecryptError('No matching sessions found'), 'no-session');
+  const stub = detectDecryptStub({ messageStubType: 2, messageStubParameters: ['BadMac'],
+    key: { remoteJid: '1@g.us', participant: '2@lid', id: 'X' } });
+  assert.equal(stub.type, 'bad-mac');
+  assert.equal(stub.participant, '2@lid');
+  assert.equal(detectDecryptStub({ message: { conversation: 'oi' }, key: { id: 'Y' } }), null);
 });

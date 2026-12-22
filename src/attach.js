@@ -10,10 +10,12 @@ import { ChatPacer, pacedSendMessage } from './pacer.js';
 import { createPairingHelper } from './pairing.js';
 import { resolveChannelJid } from './newsletter.js';
 import { SeenMessages } from './dedupe.js';
+import { detectDecryptStub } from './decrypt.js';
 
 export function attachForkFeatures(sock, {
   groupCache, store, album,
   onViewOnceUnavailable,
+  onDecryptStub,
   pacer: pacerOpts,
   pairing: pairingOpts,
   generateWAMessage,
@@ -27,6 +29,12 @@ export function attachForkFeatures(sock, {
     for (const msg of messages) {
       store?.indexMessage(msg);
       album?.indexMessage(msg);
+      if (onDecryptStub) {
+        const stub = detectDecryptStub(msg);
+        if (stub) {
+          try { onDecryptStub(stub); } catch { /* idem */ }
+        }
+      }
       if (onViewOnceUnavailable) {
         const stub = detectViewOnceUnavailable(msg);
         if (stub) {
@@ -43,7 +51,7 @@ export function attachForkFeatures(sock, {
     sock.ev?.on('group-participants.update', (u) => groupCache.handleParticipantsUpdate(u));
   }
 
-  const lid = createLidResolver(() => sock.signalRepository?.lidMapping);
+  const lid = createLidResolver(() => sock.signalRepository?.lidMapping, () => sock.user);
   let pacer = null;
   let unpace = null;
   if (pacerOpts) {

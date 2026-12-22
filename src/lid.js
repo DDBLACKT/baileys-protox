@@ -28,7 +28,7 @@ export function phoneFromPnJid(jid) {
 // lidMapping: objeto com getPNForLID(lid) e getLIDForPN(pn), como o
 // LIDMappingStore oficial. Pode ser função que retorna o store (o socket
 // só existe depois da criação).
-export function createLidResolver(lidMappingOrFn) {
+export function createLidResolver(lidMappingOrFn, getSelf) {
   const store = () => (typeof lidMappingOrFn === 'function' ? lidMappingOrFn() : lidMappingOrFn);
 
   async function resolve(jid) {
@@ -72,5 +72,22 @@ export function createLidResolver(lidMappingOrFn) {
     return false; // na dúvida, não é a mesma pessoa
   }
 
-  return { resolve, isSamePerson };
+  // É o próprio bot? Compara contra as DUAS identidades (número e LID),
+  // porque menção/participant em grupo com número oculto vem como @lid e
+  // comparar só com sock.user.id falha em silêncio. Sem identidade
+  // conhecida, false — nunca chuta (check de dono não pode falhar aberto).
+  async function isMe(jid) {
+    if (!jid) return false;
+    const self = typeof getSelf === 'function' ? getSelf() : getSelf;
+    const ids = [self?.id, self?.lid].filter(Boolean);
+    if (!ids.length) return false;
+    const alvo = normalizeJid(jid);
+    if (ids.some((id) => normalizeJid(id) === alvo)) return true;
+    for (const id of ids) {
+      if (await isSamePerson(jid, id)) return true;
+    }
+    return false;
+  }
+
+  return { resolve, isSamePerson, isMe };
 }

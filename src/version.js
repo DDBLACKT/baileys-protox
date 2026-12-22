@@ -49,12 +49,18 @@ export function saveCachedVersion(cacheFile, version) {
 // fetchLatest: async () => [x,y,z] | { version: [x,y,z] } (formato do
 // fetchLatestWaWebVersion oficial). Falha de rede não derruba: usa o
 // melhor que já tem.
-export async function resolveWaVersion({ fallback, cacheFile, fetchLatest } = {}) {
+export async function resolveWaVersion({ fallback, cacheFile, fetchLatest, onStaleFetch } = {}) {
   const candidates = [fallback];
   if (cacheFile) candidates.push(loadCachedVersion(cacheFile));
   if (fetchLatest) {
     try {
       const result = await fetchLatest();
+      // Helpers oficiais nunca lançam: em falha devolvem a versão
+      // embutida (a velha) com isLatest:false. Sem checar, try/catch
+      // não protege e o loop 405/428 continua sem ninguém saber.
+      if (result && !Array.isArray(result) && result.isLatest === false) {
+        try { onStaleFetch?.(result); } catch { /* callback não derruba */ }
+      }
       candidates.push(Array.isArray(result) ? result : result?.version);
     } catch { /* sem rede: segue com cache/embutida */ }
   }

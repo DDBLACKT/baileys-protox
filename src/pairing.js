@@ -1,6 +1,6 @@
 // Helper de pareamento (pairing): QR e código de 8 dígitos.
 //
-// O que o oficial 7.2.4 já faz certo (conferido no código instalado):
+// O que o oficial 7.3.0 já faz certo (conferido no código instalado):
 // - printQRInTerminal virou só um aviso de deprecação; o QR chega no
 //   evento connection.update ({ qr }). Refs são finitas: 1º QR vive
 //   qrTimeout||60s, os seguintes qrTimeout||20s; quando acabam, fecha
@@ -95,7 +95,7 @@ export function formatPairingCode(code) {
 
 /**
  * Valida/normaliza o código personalizado.
- * Conferido no oficial 7.2.4 (lib/Socket/socket.js): a assinatura é
+ * Conferido no oficial 7.3.0 (lib/Socket/socket.js): a assinatura é
  * requestPairingCode(phoneNumber, customPairingCode?) e a única
  * validação dele é `customPairingCode.length !== 8` → lança
  * "Custom pairing code must be exactly 8 chars". Sem custom, ele gera
@@ -173,6 +173,7 @@ export function explainPairingError(errorOrCode) {
     411: 'Incompatibilidade multi-dispositivo (411). Apague a sessão e pareie de novo.',
     428: 'Conexão fechada pelo servidor (428), muitas vezes versão velha do WhatsApp Web. Atualize a versão e tente de novo.',
     429: 'Limite de tentativas atingido (rate-overlimit). Espere alguns minutos antes de pedir outro código/QR.',
+    463: 'Restrição temporária do servidor (463, timelock). Não é sessão quebrada: espere o período passar, use o app oficial normalmente e não repareie nem troque de sessão pra fugir — insistir pode prolongar.',
     440: 'Outra sessão assumiu este número (connectionReplaced). Feche a outra instância antes de ligar esta.',
     500: 'Erro interno do servidor (500). A sessão não está necessariamente ruim: tente reconectar com espera.',
     503: 'Serviço indisponível no momento (503). Espere e tente de novo.',

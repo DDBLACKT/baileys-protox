@@ -70,29 +70,26 @@ decisão do seu código, inclusive os fatais.
 | **411** multideviceMismatch | fecha e não volta | incompatibilidade multi-dispositivo da sessão | apague a sessão e pareie de novo | fatal: não reconecta; chama `onFatal` |
 | **428** connectionClosed | fecha "do nada", muitas vezes em loop | servidor fechou; causa comum é versão velha do WhatsApp Web | atualize a versão; confira rede/painel | `retry` com backoff (espera crescente, sem martelar) |
 | **440** connectionReplaced | fecha quando outra instância sobe; as duas se derrubam | outra sessão/processo com o mesmo número assumiu | feche a outra instância; uma sessão, um processo | fatal: não reconecta; chama `onFatal` |
-| **463** | envios/conexão recusados por um tempo, mesmo com sessão "boa" | restrição temporária (timelock) imposta pelo servidor à conta | **espere**; use o app oficial normalmente, reduza ritmo/volume, não repareie nem troque de sessão pra "fugir" | **não tratado de forma especial** — ver abaixo |
+| **463** | envios/conexão recusados por um tempo, mesmo com sessão "boa" | restrição temporária (timelock) imposta pelo servidor à conta | **espere**; use o app oficial normalmente, reduza ritmo/volume, não repareie nem troque de sessão pra "fugir" | espera longa crescente (5→30 min) + `onRestricted` — ver abaixo |
 | **515** restartRequired | fecha logo após escanear QR/digitar código | fluxo normal pós-pareamento | nada: não apague sessão, não desligue o processo | reconecta já (espera 0) nas 2 primeiras; repetindo, backoff |
 
 #### Sobre o 463, sem rodeio
 
 O 463 é uma restrição temporária que o **servidor** impõe à conta
-(timelock): por um período, ele recusa parte do tráfego do aparelho
-conectado. Hoje o fork **não tem tratamento especial pra 463**: ele
-não está nos códigos fatais (`401/403/411/440`), não tem tradução no
-`explainPairingError` e cai na classe `retry` — ou seja, a reconexão
-embutida tenta de novo com backoff, como numa queda comum.
+(timelock, issue WhiskeySockets/Baileys#2688): por um período, ele
+recusa parte do tráfego do aparelho conectado. Desde a 0.2.0 o fork
+classifica 463 como `restricted`: a reconexão espera **5 minutos
+crescendo até 30** (configurável em `restrictedBaseDelayMs` /
+`restrictedMaxDelayMs`), chama `onRestricted` se você passar, e a
+explicação em português vem em `explainPairingError(463)`.
 
-O que isso significa na prática: **não há contorno aqui, e nenhum é
-prometido.** Reconectar, reparear, trocar de sessão ou de biblioteca
-não levanta timelock de servidor; insistir em loop pode prolongar a
-restrição. O caminho é esperar o período passar, manter o uso normal
-no app oficial e reduzir o ritmo do bot quando voltar (o
-[pacer](pacer-fila-por-chat.md) ajuda na higiene de ritmo, sem ser
-anti-ban). Se quiser que o bot desista e te avise em vez de tentar
-pra sempre, configure `reconnect: { maxAttempts: N }` e trate o
-fechamento no seu `connection.update`. Se um dia o 463 ganhar
-tratamento próprio, ele entra documentado aqui e no changelog — até
-lá, desconfie de qualquer fork que prometa "resolver" 463.
+O que isso **não** faz: levantar o timelock. Reconectar rápido,
+reparear, trocar de sessão ou de biblioteca não resolve restrição de
+servidor; insistir em loop pode prolongar. O caminho é esperar o
+período passar, manter o uso normal no app oficial e reduzir o ritmo
+do bot quando voltar (o [pacer](pacer-fila-por-chat.md) ajuda na
+higiene de ritmo, sem ser anti-ban). Desconfie de qualquer fork que
+prometa "resolver" 463.
 
 ### Sintomas sem código (ou com código enganoso)
 
@@ -100,19 +97,20 @@ lá, desconfie de qualquer fork que prometa "resolver" 463.
 |---|---|---|---|
 | `rate-overlimit` ao enviar pra grupo | consulta de metadado ao vivo por mensagem (cache desligado/estourado), ou limite de pedidos ao servidor | confira o cache de grupo ligado e o teto; espere alguns minutos se já limitou | [cache de grupo](cache-de-grupo.md) |
 | Contato vê "aguardando esta mensagem" | retry pediu mensagem que o bot não tinha guardada | store ligado (padrão); suba `maxMessages` se o volume é alto; persistência é `getMessage` seu | [store/getMessage](store-getmessage.md) |
-| Botão não aparece no celular | nó interativo sem `v="9"` (oficial 7.2.4) ou envio pelo caminho errado | use `sock.fork.sendCtaUrl`/`sendInteractive` | [botões interativos](botoes-interativos.md) |
+| Botão não aparece no celular | na base 7.3.0 o oficial já emite o nó `v="9"`; sobra formato de botão que o cliente não renderiza ou conta/cliente sem suporte | use `sock.fork.sendCtaUrl`/`sendInteractive` ou o `sendMessage` oficial com `interactive`; confira o formato em [botões interativos](botoes-interativos.md) |
 | Foto de perfil recusada (406) | JPEG fora do padrão aceito (tamanho/formato) | use `sock.fork.updateProfilePicture`, que converte e tenta a escada de tamanhos | [foto de perfil](foto-de-perfil.md) |
 | QR expira rápido e fecha | normal: 1º QR ~60s, seguintes ~20s, refs finitas | escaneie na hora ou `sock.connect()` pra gerar outro; não deixe gerando sozinho | [pareamento](pareamento.md) |
 | Código de pareamento recusado (400) | número sem DDI/errado, identidade Android, conta que não aceita o método | confira DDI+DDD+número; tente por QR | [pareamento](pareamento.md) |
 | `connectionReplaced` (440) repetindo | duas instâncias (painel + local, deploy duplicado) com a mesma sessão | deixe uma só; confira processo zumbi no painel | [reconexão](reconexao.md) |
 | Loop 405/428, "versão velha" | versão do WhatsApp Web embutida envelheceu | `resolveWaVersion` (cache que nunca regride) na config `version` | [versão do WhatsApp Web](versao-whatsapp-web.md) |
+| Mensagem vira stub, `BadMac`/`Bad MAC` no log | sessão de um remetente não decifrou (dois processos com a mesma sessão é a causa nº 1) | **não apague a sessão** por um contato; um processo por número; detecte com `onDecryptStub`/`detectDecryptStub` |
+| Menção ao bot não detectada em grupo | `mentionedJid` vem `@lid`, comparação só com o número falha | `sock.fork.lid.isMe(jid)` compara número **e** LID do bot |
 | View-once chega vazio/stub | servidor reteve a mídia em sessão web | detecte com `onViewOnceUnavailable`; revelar não é prometido | [view-once](view-once.md) |
 
 ## Limites honestos
 
 - Código novo da Meta cai em `retry` com backoff até ser conhecido e
-  classificado; esta tabela cobre o que o código trata hoje — o 463 é
-  o exemplo assumido de "não tratado".
+  classificado; esta tabela cobre o que o código trata hoje.
 - Nenhum erro acima tem contorno mágico: 401/411 pedem sessão nova,
   403/463 pedem resolver/esperar no servidor, 440 pede fechar a outra
   instância, 405/428 pedem versão atual. O fork evita o estrago
@@ -124,7 +122,7 @@ lá, desconfie de qualquer fork que prometa "resolver" 463.
 
 ## `ERESOLVE` com better-sqlite3 13
 
-O Baileys 7.2.4 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
+O Baileys 7.3.0 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
 ([#3217](https://github.com/WhiskeySockets/Baileys/issues/3217)); app que
 já usa better-sqlite3 13 não instala sem override no **seu** package.json:
 

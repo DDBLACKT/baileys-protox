@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.2.0 — 2026-12-22 (GitHub; publicação no npm é passo separado)
+
+**Base oficial nova: `@whiskeysockets/baileys` 7.2.4 → 7.3.0** (pin exato,
+lançada em 2026-12-22). Bump minor do fork porque troca de base muda
+comportamento herdado. Inclui também as correções preparadas como 0.1.2
+(abaixo), que não foram publicadas separadamente. Auth state da 7.2.4
+segue valendo sem reparear, segundo as notas oficiais; nada foi removido
+da API pública do oficial.
+
+O que a 7.3.0 traz e como o fork reage:
+
+- **Botão interativo: remendo removido.** O oficial incorporou o
+  `v="9"` (#3199 reply buttons voltaram; #3241 listas voltaram; #3254
+  offer buttons com envio híbrido por aparelho). `sendInteractive`/
+  `sendCtaUrl` agora delegam pro `sendMessage` oficial e só normalizam
+  o formato antigo do fork (`body`/`footer` `{ text }`) pro novo
+  (string). `ctaUrlContent` já monta o formato novo; `BIZ_NODE_V9`
+  ficou depreciado, só pra relay manual. Nova exportação:
+  `normalizeInteractiveContent`.
+- **Cache de grupo**: metadata agora pode trazer `suspended` e
+  `allowAdminReports` (#3194/#3132); o cache do fork guarda o objeto
+  como veio, sem mudança. Enviar pra grupo grande não bloqueia mais o
+  bot (#2957) e LID não busca chave nova a cada envio (#3221).
+- **`userDevicesCache` com chave nova** (JID completo, #3203): o teto
+  LRU do fork não muda (chave opaca); quem mexe nesse cache na mão deve
+  usar a chave nova. Documentado em `docs/caches-e-tetos.md`.
+- **LID**: mapeamento velho é apagado quando o número troca de LID e
+  LID hospedado entrou no mapa (#3170/#3133); o resolvedor honesto do
+  fork usa a mesma API `lidMapping`, sem mudança.
+- **Foto**: `updateCoverPhoto` oficial consertado (#3225), mas foto de
+  perfil oficial continua exigindo sharp/jimp — a foto via FFmpeg do
+  fork segue necessária.
+- **Álbum, canal por link (#3174) e dedupe de reentrega (#2123)**:
+  sem correção correspondente nas notas da 7.3.0; as peças do fork
+  continuam como estavam.
+- **Reconexão/pareamento**: API `autoConnect`/`reconnect` e
+  `requestPairingCode` conferidas no código da 7.3.0, sem mudança de
+  assinatura. Fechar o socket no `connection.update` do QR não segura
+  mais o processo (#3250).
+- **Correções que dispensam remendo futuro**: cor de fundo de status
+  como número (#3252), tipo/duração de áudio (#3240) e headers
+  customizados em mídia (#3238) entraram no oficial.
+- **Segurança/higiene**: resends só pro aparelho que pediu e passando
+  por `patchMessageBeforeSending` (#3237, inclui o antigo #3236),
+  app state com chave duplicada não trava mais a sincronização
+  (#3227; conta já travada precisa reparear uma vez), rejeição de
+  binário/protobuf malformado e tag AES-GCM cortada. Aviso oficial:
+  não instalar `gifted-btns` junto (código ofuscado).
+- Versão embutida do WhatsApp Web: `2.3000.1060042243` (exemplo em
+  `docs/versao-whatsapp-web.md` atualizado).
+
+Testado de verdade: suíte local 37/37 e `npm run check`, com o teste de
+botão reescrito (delegação pro `sendMessage`, normalização do formato
+antigo e relay de compatibilidade); código oficial 7.3.0 instalado e
+lido nas peças que o fork toca (interativo, caches, LID, foto, canal,
+pareamento, reconexão). Simulação: socket simulado, sem conexão real.
+Só o uso real prova: botão/offer renderizando com a base nova em
+aparelho de verdade e sessão existente atravessando a troca de base no
+painel.
+
+## 0.1.2 — preparado em 2026-12-21, incorporado na 0.2.0 (não publicado separadamente)
+
+Segunda varredura na comunidade (issues/PRs do oficial + fontes fora do GitHub):
+
+- **463 (timelock) tratado**: `classifyDisconnect(463)` = `restricted`; reconexão espera 5→30 min em vez de martelar, com `onRestricted` e explicação em `explainPairingError`. Não levanta a restrição — evita prolongar (issue #2688).
+- **`sock.fork.lid.isMe(jid)`**: compara contra número e LID do próprio bot; menção em grupo com número oculto vem `@lid` e comparar só com o número falhava em silêncio. Sem identidade conhecida, `false` — nunca chuta.
+- **Stub de decrypt detectável**: `detectDecryptStub`/`classifyDecryptError` + callback `onDecryptStub` reconhecem `BadMac` (nome novo na 7.1+) e `Bad MAC` (antigo), sem-session e chave reusada — diagnosticar sem apagar sessão.
+- **`resolveWaVersion` avisa fetch velho**: helpers oficiais devolvem versão embutida com `isLatest:false` sem lançar; novo `onStaleFetch` expõe isso em vez de loop 405/428 silencioso.
+
+Testado de verdade: suíte local 37/37 (3 novos) e `npm run check`. Simulação: socket/stub montados à mão. Só o uso real prova: 463 de verdade e stub sob reentrega real.
 
 ## 0.1.1 — 2026-12-21
 

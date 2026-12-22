@@ -7,7 +7,7 @@
 Troca drop-in: você muda o import, mantém a mesma config, a **mesma
 sessão (sem reparear)** e o mesmo código de bot. As opções do fork
 entram no segundo argumento, quando você quiser. Por baixo, o fork é
-uma camada fina sobre o oficial pinado (7.2.4) — não reescreve cripto,
+uma camada fina sobre o oficial pinado (7.3.0) — não reescreve cripto,
 protocolo nem formato de sessão, e a autenticação continua sendo a do
 oficial.
 
@@ -58,7 +58,7 @@ outro auth state do oficial que você já use) continua vindo do
 
 Sem você configurar nada no segundo argumento:
 
-| Item | Oficial 7.2.4 | Ao migrar |
+| Item | Oficial 7.3.0 | Ao migrar |
 |---|---|---|
 | Reconexão | socket morre a cada queda; seu código reconecta | embutida: backoff + jitter, para em 401/403/411/440, QR esgotado sem loop — [reconexão](reconexao.md) |
 | Primeiro `connect()` | automático (`autoConnect`) | fork chama por você (`autoConnect: false` + política); `manualConnect: true` se quiser chamar |
@@ -68,7 +68,7 @@ Sem você configurar nada no segundo argumento:
 | Logger | o que você passar (ou o padrão verboso) | logger seguro nível `warn`, com redação de número/JID/segredo — [logger seguro](logger-seguro.md) |
 | Caches internos | só TTL, sem teto de itens | teto LRU em todos (`caches.max`, padrão 1000) — [caches e tetos](caches-e-tetos.md) |
 | Merge de `transactionOpts`/`appStateMacVerification` | raso (parcial apaga o resto) | profundo sobre padrões — [configuração geral](configuracao-geral.md) |
-| Botão, foto, LID, versão, pareamento | do seu jeito / não renderiza / exige sharp | disponíveis em `sock.fork.*` e exports, mas só agem se você chamar/ligar |
+| Botão, foto, LID, versão, pareamento | botão renderiza na 7.3.0; foto exige sharp/jimp | disponíveis em `sock.fork.*` e exports, mas só agem se você chamar/ligar |
 
 O que **não** muda sozinho: preset de painel, pacer e helper de
 pareamento são opt-in; nada entra em grupo, segue ninguém, insere link
@@ -136,7 +136,7 @@ Mais em [FAQ de erros](faq-de-erros.md).
 
 ## Limites honestos
 
-- A base é o oficial **pinado** (7.2.4): correção nova do upstream só
+- A base é o oficial **pinado** (7.3.0): correção nova do upstream só
   entra quando o pin subir e os testes passarem — ver
   [publicação e versões](publicacao-e-versoes.md). Se você depende de
   algo de uma versão mais nova do oficial, confira antes de migrar.

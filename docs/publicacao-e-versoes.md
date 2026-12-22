@@ -20,24 +20,25 @@ respostas que importam. Esta página existe pra responder direto.
 
 - **Nome:** `baileys-protox` (Baileys Protox) — protótipo em evolução
   contínua, acompanhando as atualizações do Baileys oficial.
-- **Publicado no npm** em 2026-12-20: a versão `0.1.0` está em
-  [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox)
-  e instala com `npm install baileys-protox`. O código-fonte e a
+- **Publicado no npm**: `0.1.0` em 2026-12-20 e `0.1.1` em 2026-12-21, em
+  [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox),
+  instala com `npm install baileys-protox`. O código-fonte e a
   documentação completa vivem no GitHub
   ([DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox)).
-- **Versão atual: `0.1.0`** (campo `version` do `package.json`), com trabalho
-  posterior já registrado no `CHANGELOG.md` como "Não publicado" — ou seja,
-  o código atual pode já ser mais que a 0.1.0 publicada, mas o número só
-  é bumpado numa publicação nova. `0.x` aqui significa exatamente o que o
-  semver diz: API ainda pode mudar sem cerimônia.
-- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.2.4`**, sem
-  `^` nem `~` — a dependência é `"7.2.4"` cravada. O fork é uma camada fina
+- **Versão atual do repositório: `0.2.0`** (campo `version` do
+  `package.json`, base oficial 7.3.0), subida no GitHub em 2026-12-22;
+  a publicação dela no npm é um passo separado do autor — até lá, o
+  `latest` do npm continua sendo a `0.1.1` (base 7.2.4). `0.x` aqui
+  significa exatamente o que o semver diz: API ainda pode mudar sem
+  cerimônia.
+- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.3.0`**, sem
+  `^` nem `~` — a dependência é `"7.3.0"` cravada. O fork é uma camada fina
   em `src/` sobre o oficial; cripto, protocolo e sessão são do oficial, não
   reescritos aqui. Requer Node ≥ 20 (`engines`), é ESM (`"type": "module"`).
 
 ### Por que pin exato
 
-Com `^7.2.4`, um `npm install` futuro poderia puxar uma versão nova do
+Com `^7.3.0`, um `npm install` futuro poderia puxar uma versão nova do
 oficial sem ninguém ter testado o fork contra ela — e comportamento de
 protocolo muda entre versões. Pin exato troca conveniência por previsibilidade:
 todo mundo roda exatamente a base que foi testada, e atualizar a base é um
@@ -72,8 +73,8 @@ pra baixar a versão nova do oficial:
 
 | Item | Valor atual | O que significa |
 | --- | --- | --- |
-| Versão do fork | `0.1.0` | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
-| Base oficial | `@whiskeysockets/baileys` `7.2.4` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
+| Versão do fork | `0.2.0` (repositório; npm `latest` ainda `0.1.1`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
+| Base oficial | `@whiskeysockets/baileys` `7.3.0` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
 | Declaração da base | `package.json` (`dependencies`) + `CHANGELOG.md` | Quem quiser saber "o que tem dentro" olha esses dois lugares; a intenção é que a base apareça também na descrição/release quando houver publicação. |
 | Node | `>=20` | `engines` do `package.json`. |
 | Licença | MIT | Ver abaixo. |
@@ -115,7 +116,7 @@ de propósito: a documentação completa e os exemplos vivem no GitHub
 - **Atualizar o oficial por conta própria** (`npm update` forçando base
   nova): o pin exato existe pra impedir isso. Base nova sem rodar a suíte é
   comportamento não testado.
-- **Tratar `0.1.0` como estável.** Não é. Leia o `CHANGELOG.md` a cada
+- **Tratar `0.x` como estável.** Não é. Leia o `CHANGELOG.md` a cada
   atualização enquanto for `0.x`.
 - **Achar que troca de base é invisível:** mesmo sem API do fork mudar,
   protocolo e padrões do oficial mudam — por isso troca de base é bump e
