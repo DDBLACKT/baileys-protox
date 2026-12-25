@@ -72,14 +72,28 @@ export async function sendInteractive(sock, jid, content, options = {}, deps = {
 
 // Atalho pro caso mais comum: cartão com um botão de link (cta_url),
 // que é o formato que renderiza em conta comum. Formato da base 7.3.0.
-export function ctaUrlContent({ title, subtitle, body, footer, buttonText, url }) {
+//
+// webview: true troca o botão pelo formato provado em aparelho real
+// (Android, conta comum, 2026-12-22, laboratório do FRIEREN BOT):
+// cta_url cru com webview_interaction + webview_presentation 'full',
+// que abre o link no navegador INTERNO do WhatsApp. Sem a opção, o
+// cta_url tipado abre no navegador externo. O botão open_webview, que
+// seria o caminho "oficial" pra isso, foi aceito pelo servidor mas
+// descartado em silêncio pelo cliente nesse mesmo teste — não use.
+export function ctaUrlContent({ title, subtitle, body, footer, buttonText, url, webview }) {
+  const button = webview
+    ? { name: 'cta_url', params: {
+        display_text: buttonText, url, merchant_url: url,
+        webview_interaction: true, webview_presentation: 'full'
+      } }
+    : { type: 'cta_url', text: buttonText, url, merchantUrl: url };
   return {
     interactive: {
       header: title ? { title, subtitle } : undefined,
       body,
       footer: footer || undefined,
       nativeFlow: {
-        buttons: [{ type: 'cta_url', text: buttonText, url, merchantUrl: url }],
+        buttons: [button],
         messageVersion: 1
       }
     }

@@ -200,6 +200,11 @@ test('botão interativo delega pro sendMessage oficial (base 7.3.0 já emite v="
   assert.deepEqual(content.interactive.header, { title: 'Menu', subtitle: undefined });
   assert.deepEqual(content.interactive.nativeFlow.buttons[0],
     { type: 'cta_url', text: 'Abrir', url: 'https://exemplo.com', merchantUrl: 'https://exemplo.com' });
+  // webview: formato provado em aparelho real (abre dentro do WhatsApp)
+  const wv = ctaUrlContent({ body: 'oi', buttonText: 'Abrir', url: 'https://exemplo.com', webview: true });
+  assert.deepEqual(wv.interactive.nativeFlow.buttons[0], { name: 'cta_url', params: {
+    display_text: 'Abrir', url: 'https://exemplo.com', merchant_url: 'https://exemplo.com',
+    webview_interaction: true, webview_presentation: 'full' } });
   const quoted = { key: { id: 'Q1' } };
   const out = await sendInteractive(sock, '1@g.us', content, { quoted });
   assert.equal(out.key.id, 'MSG1');

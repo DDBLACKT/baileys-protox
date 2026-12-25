@@ -82,6 +82,26 @@ todas as opções do `sendMessage` oficial são repassadas:
 await sock.fork.sendCtaUrl(jid, card, { quoted: msg });
 ```
 
+Abrir **dentro** do WhatsApp (navegador interno), em vez do navegador
+externo: passe `webview: true` no cartão.
+
+```js
+await sock.fork.sendCtaUrl(jid, {
+  body: 'Toque pra abrir aqui dentro:',
+  buttonText: 'Abrir',
+  url: 'https://example.com',
+  webview: true
+});
+```
+
+Isso monta o botão `cta_url` cru com `webview_interaction: true` e
+`webview_presentation: 'full'` — formato **provado em aparelho real**
+(Android, conta comum, 22/12/2026, no laboratório do FRIEREN BOT: o
+cartão chegou e o botão abriu o link dentro do WhatsApp). Sem a opção,
+o `cta_url` abre fora. Não confunda com o botão `open_webview`: nesse
+mesmo teste ele foi aceito pelo servidor e **descartado em silêncio**
+pelo cliente (reação e nenhuma mensagem).
+
 Formato completo, montando o `content` na mão (formato `interactive`
 do oficial 7.3.0 — `body`/`footer` string, botão tipado ou
 `{ name, buttonParamsJson }`):
@@ -133,6 +153,7 @@ try {
 | `title` | não | Título do cabeçalho; sem ele, não há cabeçalho |
 | `subtitle` | não | Subtítulo; só entra se houver `title` |
 | `footer` | não | Texto do rodapé |
+| `webview` | não | `true` abre o link no navegador interno do WhatsApp (provado em aparelho real); sem ele, abre no navegador externo |
 
 ### `sock.fork.sendInteractive(jid, content, options?)`
 
@@ -189,8 +210,10 @@ com `interactive`.
   copiar (inclusive offer com código sem quick reply) — limite
   documentado nas notas da 7.3.0, com `copyButtonFormat` pra escolher
   outro formato se o público for Mac.
-- **`open_webview` não é o caminho**: esse tipo de botão não renderizou
-  de forma confiável nos testes que originaram esta função.
+- **`open_webview` não é o caminho**: aceito pelo servidor, descartado
+  em silêncio pelo cliente no teste real de 22/12/2026. Pra abrir
+  dentro do WhatsApp, use `webview: true` no `sendCtaUrl` (acima) —
+  esse formato foi o que renderizou e abriu interno no aparelho.
 - **Template/hosted (mensagem de conta Business oficial) não é isto.**
   Nada aqui cria template aprovado nem usa a API oficial do WhatsApp
   Business.

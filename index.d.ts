@@ -359,6 +359,8 @@ export declare function ctaUrlContent(card: {
   footer?: string;
   buttonText: string;
   url: string;
+  /** true: botão abre no navegador interno do WhatsApp (formato provado em aparelho real). */
+  webview?: boolean;
 }): Record<string, unknown>;
 
 // --- pareamento ------------------------------------------------------------

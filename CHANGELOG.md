@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1 — 2026-12-25 (preparada; npm aguardando decisão do dono)
+
+- **`sendCtaUrl`/`ctaUrlContent` ganham `webview: true`**: o botão vira
+  o `cta_url` cru com `webview_interaction: true` +
+  `webview_presentation: 'full'`, que abre o link no navegador
+  **interno** do WhatsApp. Formato provado em aparelho real (Android,
+  conta comum, 22/12/2026, laboratório do FRIEREN BOT, `*teste
+  webview2`); sem a opção, comportamento igual ao de antes (abre
+  fora). O `open_webview` segue fora: aceito pelo servidor e
+  descartado em silêncio pelo cliente nesse teste. Documentado em
+  `docs/botoes-interativos.md`.
+- Varredura da comunidade de 25/12/2026: nenhum Baileys oficial novo
+  (latest segue 7.3.0), nenhuma issue/PR no Protox, e as correções
+  novas do oficial desde 22/12 são internas (retry/prekey, LID,
+  socket, perf) — entram no próximo rebase, não copiadas pra camada
+  fina. Relatório completo fora do pacote.
+
 ## 0.2.0 — 2026-12-22
 
 **Base oficial nova: `@whiskeysockets/baileys` 7.2.4 → 7.3.0** (pin exato,
