@@ -1,0 +1,33 @@
+name: Publicar no npm
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: "https://registry.npmjs.org"
+      - name: Conferir se a tag bate com a versão do package.json
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "Tag v$TAG nao bate com package.json $PKG"
+            exit 1
+          fi
+      - name: Instalar ffmpeg (teste de foto)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run check
+      - run: npm test
+      - run: npm publish --access public
