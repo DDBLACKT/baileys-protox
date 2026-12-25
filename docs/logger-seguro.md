@@ -48,7 +48,10 @@ vira `****`.
 
 Em objetos, além de redigir as strings, qualquer chave cujo nome case com
 `token`, `apiKey`/`api-key`/`api_key`, `secret`, `password`, `senha`,
-`authorization`, `cookie`, `creds` ou `private` tem o valor trocado por `***`
+`authorization`, `cookie`, `creds`, `private`, `mediaKey` ou `directPath`
+tem o valor trocado por `***` (media key/directPath entraram na lista com a
+base 7.3.1, GHSA-pp2h-42hr-fw78: log antigo, de base ≤7.3.0, trate como
+privado)
 inteiro, sem olhar o conteúdo. `Buffer`/`Uint8Array` viram `[bytes N]` (não
 despejam conteúdo binário no log), `Error` vira `{ name, message }` com a
 mensagem redigida, e objeto fundo demais (profundidade acima de 6) é cortado

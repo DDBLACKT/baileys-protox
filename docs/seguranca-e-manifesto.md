@@ -32,7 +32,7 @@ Não é uma função — é como conferir e como se proteger.
 ```bash
 # 1) Única dependência, pinada, sem script de install:
 cat package.json
-#    "dependencies": { "@whiskeysockets/baileys": "7.3.0" }
+#    "dependencies": { "@whiskeysockets/baileys": "7.3.1" }
 #    scripts: só "check" e "test" — nenhum preinstall/install/postinstall
 
 # 2) O código próprio é pequeno e legível:
@@ -87,7 +87,7 @@ Regras práticas:
 |---|---|
 | Sem auto-follow: não segue canal/newsletter, não entra em grupo sozinho | Nenhuma chamada desse tipo em `src/`; o preset, quando ligado, **ignora** status/canais em vez de segui-los |
 | Sem link inserido nem assinatura escondida nas suas mensagens | O fork só envia o que você manda enviar (ex.: [botões interativos](botoes-interativos.md) com a sua URL) |
-| Sem binário no install, sem `postinstall`, sem dependência de GitHub sem pin | `package.json`: única dependência é `@whiskeysockets/baileys` pinado em `7.3.0`; scripts são só `check`/`test` |
+| Sem binário no install, sem `postinstall`, sem dependência de GitHub sem pin | `package.json`: única dependência é `@whiskeysockets/baileys` pinado em `7.3.1`; scripts são só `check`/`test` |
 | Sem telemetria | Nenhum envio para servidor do autor; rede só via Baileys oficial/WhatsApp e o que você injetar |
 | Changelog honesto | Cada versão separa o que foi testado de verdade, o que foi simulação e o que só o uso real prova |
 

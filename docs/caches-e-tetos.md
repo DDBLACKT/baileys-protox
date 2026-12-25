@@ -40,7 +40,7 @@ quando você não passa o cache:
 | `mediaCache` | 200 | 1 hora | Metadado de mídia |
 | `scheduledMessageCache` | 1000 | 30 dias | Mensagens agendadas |
 
-Na base 7.3.0 as entradas do `userDevicesCache` passaram a ser chaveadas
+Desde a base 7.3.0 as entradas do `userDevicesCache` passaram a ser chaveadas
 pelo JID completo da conta (ex.: `5511999999999@s.whatsapp.net`) em vez do
 número puro (#3203); entradas antigas são ignoradas e buscadas de novo.
 Quem lê/apaga esse cache na mão deve usar a chave nova — o teto LRU do

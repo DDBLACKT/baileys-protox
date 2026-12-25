@@ -97,7 +97,7 @@ prometa "resolver" 463.
 |---|---|---|---|
 | `rate-overlimit` ao enviar pra grupo | consulta de metadado ao vivo por mensagem (cache desligado/estourado), ou limite de pedidos ao servidor | confira o cache de grupo ligado e o teto; espere alguns minutos se já limitou | [cache de grupo](cache-de-grupo.md) |
 | Contato vê "aguardando esta mensagem" | retry pediu mensagem que o bot não tinha guardada | store ligado (padrão); suba `maxMessages` se o volume é alto; persistência é `getMessage` seu | [store/getMessage](store-getmessage.md) |
-| Botão não aparece no celular | na base 7.3.0 o oficial já emite o nó `v="9"`; sobra formato de botão que o cliente não renderiza ou conta/cliente sem suporte | use `sock.fork.sendCtaUrl`/`sendInteractive` ou o `sendMessage` oficial com `interactive`; confira o formato em [botões interativos](botoes-interativos.md) |
+| Botão não aparece no celular | desde a base 7.3.0 o oficial já emite o nó `v="9"`; sobra formato de botão que o cliente não renderiza ou conta/cliente sem suporte | use `sock.fork.sendCtaUrl`/`sendInteractive` ou o `sendMessage` oficial com `interactive`; confira o formato em [botões interativos](botoes-interativos.md) |
 | Foto de perfil recusada (406) | JPEG fora do padrão aceito (tamanho/formato) | use `sock.fork.updateProfilePicture`, que converte e tenta a escada de tamanhos | [foto de perfil](foto-de-perfil.md) |
 | QR expira rápido e fecha | normal: 1º QR ~60s, seguintes ~20s, refs finitas | escaneie na hora ou `sock.connect()` pra gerar outro; não deixe gerando sozinho | [pareamento](pareamento.md) |
 | Código de pareamento recusado (400) | número sem DDI/errado, identidade Android, conta que não aceita o método | confira DDI+DDD+número; tente por QR | [pareamento](pareamento.md) |
@@ -122,7 +122,7 @@ prometa "resolver" 463.
 
 ## `ERESOLVE` com better-sqlite3 13
 
-O Baileys 7.3.0 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
+O Baileys 7.3.1 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
 ([#3217](https://github.com/WhiskeySockets/Baileys/issues/3217)); app que
 já usa better-sqlite3 13 não instala sem override no **seu** package.json:
 

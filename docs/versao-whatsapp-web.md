@@ -41,7 +41,7 @@ import { fetchLatestWaWebVersion } from '@whiskeysockets/baileys';
 
 // exemplo — exige rede
 const version = await resolveWaVersion({
-  fallback: [2, 3000, 1060042243], // versão embutida na base 7.3.0 pinada
+  fallback: [2, 3000, 1060042243], // versão embutida na base 7.3.1 pinada
   cacheFile: './.cache/wa-version.json',
   fetchLatest: fetchLatestWaWebVersion
 });
@@ -52,7 +52,7 @@ const sock = makeWASocket({ auth: meuAuthState, version });
 Notas sobre esse exemplo:
 
 - `fetchLatestWaWebVersion` é export do oficial (conferido no
-  `@whiskeysockets/baileys` 7.3.0 instalado): ele retorna
+  `@whiskeysockets/baileys` 7.3.1 instalado): ele retorna
   `{ version, isLatest, error? }`. O `resolveWaVersion` aceita tanto esse
   formato quanto uma função sua retornando direto `[x, y, z]`.
 - Quando a busca oficial falha, ela **não lança**: retorna a versão embutida
@@ -99,7 +99,7 @@ são exportadas — o caminho é o `cacheFile`.)
 ## Se não configurar
 
 Nada muda em relação ao oficial: o socket usa a versão embutida na base
-pinada (7.3.0). Funciona enquanto o servidor aceitar aquela versão; quando
+pinada (7.3.1). Funciona enquanto o servidor aceitar aquela versão; quando
 envelhecer, o sintoma é o loop de 405/428 — aí ou você atualiza a base, ou
 liga o `resolveWaVersion` com busca. Ver também
 [FAQ de erros](faq-de-erros.md).

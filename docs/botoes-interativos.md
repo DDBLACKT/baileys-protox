@@ -5,7 +5,7 @@
 ## O que é
 
 Envio de mensagem interativa (cartão com botão) que **renderiza no
-celular** de quem recebe. Na base atual (Baileys oficial 7.3.0) quem faz
+celular** de quem recebe. Na base atual (Baileys oficial 7.3.1) quem faz
 o trabalho é o próprio oficial; o fork oferece o atalho e aceita o
 formato antigo dele.
 
@@ -17,7 +17,7 @@ Duas funções no socket:
   `interactive` oficial completo, para quem monta os botões na mão.
 
 E exportações do pacote para uso avançado/teste: `ctaUrlContent(card)`
-(monta o `content` do `cta_url` sem enviar, já no formato da 7.3.0),
+(monta o `content` do `cta_url` sem enviar, já no formato atual (desde a 7.3.0)),
 `normalizeInteractiveContent(content)` (converte o formato antigo do
 fork), `sendInteractive(sock, jid, content, options, deps)` (a função
 solta) e `BIZ_NODE_V9` (**depreciado**, ver abaixo).
@@ -48,7 +48,7 @@ texto puro também ganha esse tratamento sozinho, sem mudar código.
 Então, a partir da 0.2.0 do Protox, `sendInteractive`/`sendCtaUrl`
 **delegam pro `sendMessage` oficial** — sem duplicar o remendo — e só
 normalizam o formato antigo do fork (`body`/`footer` como `{ text }`,
-`hasMediaAttachment` no header) pro formato da 7.3.0 (`body`/`footer`
+`hasMediaAttachment` no header) pro formato atual (`body`/`footer`
 como string; o oficial calcula `hasMediaAttachment` sozinho). Como o
 envio passa pelo `sendMessage`, todas as opções dele valem (`quoted`
 incluído) e o pacer, se ligado, também alcança o botão.
@@ -103,7 +103,7 @@ mesmo teste ele foi aceito pelo servidor e **descartado em silêncio**
 pelo cliente (reação e nenhuma mensagem).
 
 Formato completo, montando o `content` na mão (formato `interactive`
-do oficial 7.3.0 — `body`/`footer` string, botão tipado ou
+do oficial atual — `body`/`footer` string, botão tipado ou
 `{ name, buttonParamsJson }`):
 
 ```js
@@ -159,7 +159,7 @@ try {
 
 | Parâmetro | Significado |
 |---|---|
-| `content` | Objeto no formato `interactive` oficial 7.3.0: `{ interactive: { header?, body, footer?, nativeFlow: { buttons, messageVersion? } } }`. O formato antigo do fork (`body`/`footer` como `{ text }`) também é aceito |
+| `content` | Objeto no formato `interactive` oficial atual: `{ interactive: { header?, body, footer?, nativeFlow: { buttons, messageVersion? } } }`. O formato antigo do fork (`body`/`footer` como `{ text }`) também é aceito |
 | `options` | Opções do `sendMessage` oficial, repassadas como estão (`quoted` etc.) |
 
 Retorno das duas: o retorno do `sendMessage` oficial. Erros propagam
@@ -169,27 +169,27 @@ como exceção — trate com `try/catch` se quiser fallback.
 
 | Exportação | O que é |
 |---|---|
-| `ctaUrlContent(card)` | Monta o `content` do cartão `cta_url` no formato da 7.3.0, sem enviar |
-| `normalizeInteractiveContent(content)` | Converte o formato antigo do fork pro da 7.3.0 |
+| `ctaUrlContent(card)` | Monta o `content` do cartão `cta_url` no formato atual, sem enviar |
+| `normalizeInteractiveContent(content)` | Converte o formato antigo do fork pro atual |
 | `sendInteractive(sock, jid, content, options, deps)` | Envio solto: delega pro `sock.sendMessage`; sem ele, exige `deps.generateWAMessage` e relaya com o nó v="9" (compatibilidade) |
-| `BIZ_NODE_V9` | **Depreciado.** O nó `<biz>` que o oficial 7.3.0 já emite sozinho; só pra relay manual |
+| `BIZ_NODE_V9` | **Depreciado.** O nó `<biz>` que o oficial já emite sozinho desde a 7.3.0; só pra relay manual |
 
 ## Se não configurar
 
 Não há configuração: as funções existem sempre em `sock.fork`, e nada é
 enviado por conta própria. Se você não chamar, o comportamento é o do
-oficial 7.3.0 — que agora também renderiza botão pelo `sendMessage`
+oficial atual — que também renderiza botão pelo `sendMessage`
 com `interactive`.
 
 ## Erros comuns
 
-- **Relayar com `BIZ_NODE_V9` junto do `sendMessage` oficial.** Na 7.3.0
+- **Relayar com `BIZ_NODE_V9` junto do `sendMessage` oficial.** Desde a 7.3.0
   o oficial já emite o `<biz v="9">`; adicionar o nó na mão duplica.
   Use `sock.fork.sendCtaUrl`/`sendInteractive` ou o `sendMessage` puro.
 - **Passar `subtitle` sem `title`.** O cabeçalho inteiro só é montado se
   houver `title`; subtítulo sozinho some em silêncio.
 - **Mandar `body`/`footer` como `{ text }` direto no `sendMessage`
-  oficial.** Esse era o formato antigo do fork; o oficial 7.3.0 espera
+  oficial.** Esse era o formato antigo do fork; o oficial atual espera
   string. Pelo `sock.fork.sendInteractive` os dois formatos funcionam.
 - **Confundir com botão clássico.** `buttonsMessage` do jeito antigo
   está aposentado — na 7.2.4+ o `sendMessage` recusa esse conteúdo;
@@ -202,7 +202,7 @@ com `interactive`.
 
 - **O cartão `cta_url` foi provado em Android real, em conta comum, no
   desenho antigo (relay com v="9").** O caminho novo (delegação pro
-  `sendMessage` da 7.3.0) foi conferido no código oficial instalado e
+  `sendMessage` atual) foi conferido no código oficial instalado e
   na suíte local com socket simulado; a prova em aparelho real com a
   base nova ainda é do uso real. iPhone e outros tipos de conta/botão
   seguem dependendo do que o servidor renderiza.

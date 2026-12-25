@@ -10,7 +10,10 @@ const JID_RE = /\b(\d{5,})(?::\d+)?@(s\.whatsapp\.net|lid|g\.us|newsletter|broad
 // número solto longo (telefone com DDI), 10 a 15 dígitos seguidos
 const PHONE_RE = /(?<![\w.])\+?\d{10,15}(?![\w.])/g;
 // segredos nomeados: token=..., "apiKey": "...", Authorization: Bearer ...
-const SECRET_KV_RE = /((?:token|api[-_]?key|secret|password|senha|authorization|cookie|session)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi;
+// mediaKey/directPath entram na lista: na base <=7.3.0 o oficial logava a
+// media key do history sync (GHSA-pp2h-42hr-fw78, corrigido na 7.3.1); aqui
+// a redacao cobre mesmo se algum log futuro voltar a trazer o campo.
+const SECRET_KV_RE = /((?:token|api[-_]?key|media[-_]?key|direct[-_]?path|secret|password|senha|authorization|cookie|session)["']?\s*[:=]\s*["']?)([^\s"',}]+)/gi;
 const BEARER_RE = /\bBearer\s+[A-Za-z0-9._~+/-]+=*/g;
 
 function maskDigits(digits) {
@@ -36,7 +39,7 @@ export function redactValue(value, depth = 0) {
     if (Buffer.isBuffer(value) || value instanceof Uint8Array) return `[bytes ${value.length}]`;
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      out[k] = /token|api[-_]?key|secret|password|senha|authorization|cookie|creds|private/i.test(k)
+      out[k] = /token|api[-_]?key|media[-_]?key|direct[-_]?path|secret|password|senha|authorization|cookie|creds|private/i.test(k)
         ? '***'
         : redactValue(v, depth + 1);
     }

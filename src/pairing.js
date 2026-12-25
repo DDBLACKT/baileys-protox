@@ -1,6 +1,6 @@
 // Helper de pareamento (pairing): QR e código de 8 dígitos.
 //
-// O que o oficial 7.3.0 já faz certo (conferido no código instalado):
+// O que o oficial já faz certo (conferido no código instalado, até a base 7.3.1):
 // - printQRInTerminal virou só um aviso de deprecação; o QR chega no
 //   evento connection.update ({ qr }). Refs são finitas: 1º QR vive
 //   qrTimeout||60s, os seguintes qrTimeout||20s; quando acabam, fecha
@@ -95,7 +95,7 @@ export function formatPairingCode(code) {
 
 /**
  * Valida/normaliza o código personalizado.
- * Conferido no oficial 7.3.0 (lib/Socket/socket.js): a assinatura é
+ * Conferido no oficial 7.3.1 (lib/Socket/socket.d.ts): a assinatura é
  * requestPairingCode(phoneNumber, customPairingCode?) e a única
  * validação dele é `customPairingCode.length !== 8` → lança
  * "Custom pairing code must be exactly 8 chars". Sem custom, ele gera

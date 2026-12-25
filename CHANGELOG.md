@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.2.2 — 2026-12-25
+
+**Base oficial nova: `@whiskeysockets/baileys` 7.3.0 → 7.3.1** (pin
+exato, lançada em 2026-12-25). A 7.3.1 é só correção de segurança:
+segundo as notas oficiais, sem mudança de código necessária, sem
+relogin em 7.x e nada removido da API pública. Bump patch do fork
+porque não muda API nem comportamento da camada — só herda as
+correções. Os 6 advisories (todos afetando ≤7.3.0) e como o fork se
+relaciona com cada um:
+
+- **GHSA-x2pr-g2wh-m7pq** (médio, reenvio pra quem não era
+  destinatário): a conferência de destinatário no retry é do oficial
+  e vale com o store do fork, que só entrega o proto pro `getMessage`.
+  Limite das notas oficiais: após restart o oficial não lembra quem
+  recebeu status — o store do fork é em memória e esvazia junto; quem
+  tem `getMessage` reserva persistente e manda status pra selecionados
+  deve conferir `key.participant` (documentado em
+  `docs/store-getmessage.md`).
+- **GHSA-pp2h-42hr-fw78** (médio, media key/segredos em log): o
+  logger seguro do fork já rodava em `warn` e redigia
+  token/segredo/JID, mas `mediaKey`/`directPath` em string ainda
+  passavam — agora redigem também (teste novo). Log antigo de base
+  ≤7.3.0: trate como privado.
+- **GHSA-9xf3-r85r-v86j** e **GHSA-mxpf-29q3-gxf6** (médios, histórico
+  sem limite ao descompactar, teto de 256 MB na 7.3.1): o fork não
+  descompacta histórico; só indexa o que chega em
+  `messaging-history.set` nos caches com teto LRU. Correção herdada
+  da base, sem código novo aqui.
+- **GHSA-7jgx-6q7c-cxq7** (baixo, vídeo disfarçado fazia o ffmpeg ler
+  outro arquivo): a thumbnail oficial ganhou whitelist de
+  formato/protocolo e timeout de 60 s. O ffmpeg da foto do fork já
+  lia só de pipe com timeout de 30 s; ganhou
+  `-protocol_whitelist pipe` pra fechar a mesma classe aqui.
+- **GHSA-jh5r-fcvq-7393** (baixo, histórico compartilhado confundia
+  número e LID de mesmos dígitos): o resolvedor do fork sempre
+  distinguiu domínio (`@lid` ≠ `@s.whatsapp.net`) e nunca tratou
+  dígitos iguais como mesma pessoa. Sem mudança.
+
+Conferido na base instalada: exports que o fork usa
+(`generateWAMessage`, `QueryIds.METADATA`, `useSqliteAuthState`),
+assinatura do `requestPairingCode`, peer opcional `better-sqlite3`
+(igual) e versão embutida do WhatsApp Web (`2.3000.1060042243`,
+igual à da 7.3.0). A 7.4.0 foi anunciada como "em breve" nas notas —
+quando sair, é outro rebase.
+
+Testado de verdade: `npm run check` e suíte local 37/37 com a base
+7.3.1 instalada (inclui FFmpeg real na foto, já com a whitelist, e a
+redação nova de `mediaKey`/`directPath`). Simulação: socket simulado,
+sem conexão real. Só o uso real prova: sessão existente atravessando
+a troca de base no painel e retry/status em aparelho de verdade.
+
 ## 0.2.1 — 2026-12-25
 
 - **`sendCtaUrl`/`ctaUrlContent` ganham `webview: true`**: o botão vira

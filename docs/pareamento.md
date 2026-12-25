@@ -39,7 +39,7 @@ São três formas, todas pela mesma configuração:
 
 ## Por que existe (dor)
 
-O oficial 7.3.0 já faz o grosso certo: o QR chega no
+O oficial (base 7.3.1) já faz o grosso certo: o QR chega no
 `connection.update` (`printQRInTerminal` virou só aviso de deprecação),
 o QR é re-renderizado quando o servidor rotaciona o segredo, e o
 `requestPairingCode` só devolve código se o servidor aceitar. O que

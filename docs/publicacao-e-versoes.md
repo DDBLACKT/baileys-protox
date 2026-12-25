@@ -21,24 +21,25 @@ respostas que importam. Esta página existe pra responder direto.
 - **Nome:** `baileys-protox` (Baileys Protox) — protótipo em evolução
   contínua, acompanhando as atualizações do Baileys oficial.
 - **Publicado no npm**: `0.1.0` em 2026-12-20, `0.1.1` em 2026-12-21 e
-  `0.2.0` em 2026-12-22, em
+  `0.2.0` em 2026-12-22 e `0.2.1` em 2026-12-25, em
   [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox),
   instala com `npm install baileys-protox`. O código-fonte e a
   documentação completa vivem no GitHub
   ([DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox)).
-- **Versão atual: `0.2.0`** (campo `version` do `package.json`, base
-  oficial 7.3.0), no GitHub e como `latest` do npm desde 2026-12-22.
+- **Versão atual: `0.2.2`** (campo `version` do `package.json`, base
+  oficial 7.3.1) no GitHub; o `latest` do npm segue `0.2.1` até a
+  publicação da 0.2.2.
   `0.x` aqui
   significa exatamente o que o semver diz: API ainda pode mudar sem
   cerimônia.
-- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.3.0`**, sem
-  `^` nem `~` — a dependência é `"7.3.0"` cravada. O fork é uma camada fina
+- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.3.1`**, sem
+  `^` nem `~` — a dependência é `"7.3.1"` cravada. O fork é uma camada fina
   em `src/` sobre o oficial; cripto, protocolo e sessão são do oficial, não
   reescritos aqui. Requer Node ≥ 20 (`engines`), é ESM (`"type": "module"`).
 
 ### Por que pin exato
 
-Com `^7.3.0`, um `npm install` futuro poderia puxar uma versão nova do
+Com `^7.3.1`, um `npm install` futuro poderia puxar uma versão nova do
 oficial sem ninguém ter testado o fork contra ela — e comportamento de
 protocolo muda entre versões. Pin exato troca conveniência por previsibilidade:
 todo mundo roda exatamente a base que foi testada, e atualizar a base é um
@@ -73,8 +74,8 @@ pra baixar a versão nova do oficial:
 
 | Item | Valor atual | O que significa |
 | --- | --- | --- |
-| Versão do fork | `0.2.0` (GitHub e npm `latest`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
-| Base oficial | `@whiskeysockets/baileys` `7.3.0` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
+| Versão do fork | `0.2.2` (GitHub; npm `latest` ainda `0.2.1`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
+| Base oficial | `@whiskeysockets/baileys` `7.3.1` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
 | Declaração da base | `package.json` (`dependencies`) + `CHANGELOG.md` | Quem quiser saber "o que tem dentro" olha esses dois lugares; a intenção é que a base apareça também na descrição/release quando houver publicação. |
 | Node | `>=20` | `engines` do `package.json`. |
 | Licença | MIT | Ver abaixo. |

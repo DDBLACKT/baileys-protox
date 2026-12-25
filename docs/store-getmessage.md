@@ -72,6 +72,19 @@ pedido de mensagem enviada por você não recebe mensagem recebida com
 o mesmo id, e vice-versa. Se o pedido não informa `fromMe`, devolve
 o que tiver.
 
+### Status pra pessoas selecionadas e o reenvio (base 7.3.1)
+
+Desde a base 7.3.1 o oficial confere se quem pediu o reenvio (retry) era
+destinatário de verdade antes de reenviar grupo/status/reação
+(GHSA-x2pr-g2wh-m7pq) — essa conferência é do oficial e vale também com o
+store do fork, que só entrega o proto pro `getMessage`. Limite honesto
+das notas oficiais: depois de reiniciar, o oficial não lembra quem
+recebeu um status; o store do fork é em memória e também esvazia no
+restart (nada pra reenviar). Se o **seu** `getMessage` reserva é
+persistente e você manda status pra pessoas selecionadas, confira
+`key.participant` (é o aparelho que está pedindo) antes de devolver a
+mensagem.
+
 ### Acesso direto: `sock.fork.store`
 
 | Método | O que faz |

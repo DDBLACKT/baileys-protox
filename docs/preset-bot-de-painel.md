@@ -83,7 +83,7 @@ isIgnoredBotJid('120363000000000000@g.us');      // false
 
 Conferido em `src/preset.js`:
 
-| Config | Valor do preset | Padrão do oficial (base 7.3.0) | Por quê |
+| Config | Valor do preset | Padrão do oficial (base 7.3.1) | Por quê |
 | --- | --- | --- | --- |
 | `syncFullHistory` | `false` | `true` | Não baixar o histórico inteiro da conta na conexão. |
 | `shouldSyncHistoryMessage` | só tipos `0`, `4` e `5` | tudo menos `FULL` | Ver abaixo. Só entra se você não passar o seu. |

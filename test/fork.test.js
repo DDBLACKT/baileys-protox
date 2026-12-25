@@ -48,6 +48,13 @@ test('logger redige número, JID e segredo', () => {
   assert.equal(lines.length, 1);
   assert.ok(!JSON.stringify(lines).includes('segredo'));
   assert.ok(!JSON.stringify(lines).includes('5511999998888'));
+  // mediaKey/directPath (GHSA-pp2h-42hr-fw78 da base 7.3.1): string e objeto
+  const mk = redactString('history mediaKey=abcDEF123+/= directPath=/v/t62/segredo');
+  assert.ok(!mk.includes('abcDEF123'));
+  assert.ok(!mk.includes('/v/t62/segredo'));
+  log.warn({ mediaKey: 'chave-secreta', directPath: '/v/t62/outro', msg: 'ok' });
+  assert.ok(!JSON.stringify(lines).includes('chave-secreta'));
+  assert.ok(!JSON.stringify(lines).includes('/v/t62/outro'));
 });
 
 test('reconexão: fatal para, 515 imediato, backoff com teto', () => {

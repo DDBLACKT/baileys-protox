@@ -107,7 +107,10 @@ não é um protocolo inventado.
 melhor qualidade e arquivo maior. Não confunda com o `quality: 80` de
 outras bibliotecas.
 
-Cada chamada ao FFmpeg tem timeout interno de 30 s (não configurável);
+Cada chamada ao FFmpeg tem timeout interno de 30 s (não configurável) e
+roda com `-protocol_whitelist pipe` (entrada/saída são pipe): arquivo
+disfarçado de playlist não faz o FFmpeg ler outro arquivo do disco
+(mesma classe do GHSA-7jgx-6q7c-cxq7 da base 7.3.1);
 passou disso, o processo é morto e a chamada rejeita.
 
 ## Se não configurar

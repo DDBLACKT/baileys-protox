@@ -4,6 +4,9 @@
 // padrão que o servidor aceita (640px, qualidade ~50, yuvj420p), com
 // escada de tamanhos se ele recusar com 406 not-acceptable — foi o erro
 // real que a Frieren tomou. Sem FFmpeg no ambiente, erro claro.
+// protocol_whitelist pipe: entrada/saída são pipe, então um arquivo
+// disfarçado (playlist/concat) não faz o ffmpeg ler outro arquivo do
+// disco — mesma classe do GHSA-7jgx-6q7c-cxq7 corrigido na base 7.3.1.
 import { spawn } from 'node:child_process';
 
 function runFfmpeg(args, input, { ffmpegPath = 'ffmpeg', timeoutMs = 30_000 } = {}) {
@@ -30,7 +33,7 @@ function runFfmpeg(args, input, { ffmpegPath = 'ffmpeg', timeoutMs = 30_000 } = 
 // JPEG quadrado no padrão aceito pelo servidor.
 export async function makeProfileJpeg(buffer, { size = 640, quality = 10, ffmpegPath } = {}) {
   return runFfmpeg([
-    '-hide_banner', '-loglevel', 'error', '-i', 'pipe:0',
+    '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'pipe', '-i', 'pipe:0',
     '-vf', `scale=${size}:${size}:force_original_aspect_ratio=increase,crop=${size}:${size},format=yuvj420p`,
     '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'mjpeg',
     '-q:v', String(quality), '-map_metadata', '-1', 'pipe:1'
@@ -40,7 +43,7 @@ export async function makeProfileJpeg(buffer, { size = 640, quality = 10, ffmpeg
 // Thumbnail JPEG mantendo proporção (largura máxima), pra prévia de mídia.
 export async function makeThumbnailJpeg(buffer, { width = 192, quality = 12, ffmpegPath } = {}) {
   return runFfmpeg([
-    '-hide_banner', '-loglevel', 'error', '-i', 'pipe:0',
+    '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'pipe', '-i', 'pipe:0',
     '-vf', `scale='min(${width},iw)':-2,format=yuvj420p`,
     '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'mjpeg',
     '-q:v', String(quality), '-map_metadata', '-1', 'pipe:1'
