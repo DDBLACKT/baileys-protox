@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1 — 2026-12-25 (preparada; npm aguardando decisão do dono)
+## 0.2.1 — 2026-12-25
 
 - **`sendCtaUrl`/`ctaUrlContent` ganham `webview: true`**: o botão vira
   o `cta_url` cru com `webview_interaction: true` +
