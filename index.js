@@ -50,3 +50,4 @@ export { createPairingHelper, normalizePairingConfig, normalizePairingPhoneNumbe
 export { extractChannelInvite, channelJidFromMexResult, resolveChannelJid } from './src/newsletter.js';
 export { SeenMessages, messageDedupeKey } from './src/dedupe.js';
 export { detectDecryptStub, classifyDecryptError } from './src/decrypt.js';
+export { createSessionRefresher } from './src/session-refresh.js';

@@ -383,3 +383,17 @@ test('decrypt stub: BadMac novo e Bad MAC antigo, mensagem normal passa', () => 
   assert.equal(stub.participant, '2@lid');
   assert.equal(detectDecryptStub({ message: { conversation: 'oi' }, key: { id: 'Y' } }), null);
 });
+
+import { createSessionRefresher } from '../src/session-refresh.js';
+test('refreshSession: força assertSessions uma vez, freio de cooldown e single-flight', async () => {
+  let calls = 0; let t = 1_000_000;
+  const sock = { assertSessions: async (jids, force) => { calls++; assert.deepEqual(jids, ['123@lid']); assert.equal(force, true); return true; } };
+  const { refreshSession } = createSessionRefresher(sock, { cooldownMs: 60_000, now: () => t });
+  assert.deepEqual(await refreshSession('123@lid'), { refreshed: true, ok: true });
+  const again = await refreshSession('123@lid');
+  assert.equal(again.refreshed, false); assert.equal(again.reason, 'cooldown'); assert.equal(calls, 1);
+  t += 61_000;
+  assert.equal((await refreshSession('123@lid')).refreshed, true); assert.equal(calls, 2);
+  await assert.rejects(() => refreshSession('sem-arroba'), TypeError);
+  await assert.rejects(() => createSessionRefresher({}).refreshSession('1@lid'), /assertSessions/);
+});

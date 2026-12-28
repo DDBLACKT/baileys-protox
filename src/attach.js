@@ -11,6 +11,7 @@ import { createPairingHelper } from './pairing.js';
 import { resolveChannelJid } from './newsletter.js';
 import { SeenMessages } from './dedupe.js';
 import { detectDecryptStub } from './decrypt.js';
+import { createSessionRefresher } from './session-refresh.js';
 
 export function attachForkFeatures(sock, {
   groupCache, store, album,
@@ -80,6 +81,7 @@ export function attachForkFeatures(sock, {
     makeProfileJpeg, makeThumbnailJpeg,
     resolveChannelJid: (input) => resolveChannelJid(sock, input, { queryId: newsletterQueryId }),
     seenMessages: new SeenMessages(),
+    refreshSession: createSessionRefresher(sock).refreshSession,
     health: () => ({
       connected: !!sock.user,
       groupCacheSize: groupCache?.size ?? 0,

@@ -131,6 +131,7 @@ em [docs/README.md](docs/README.md).
 | [Botões interativos](docs/botoes-interativos.md) | botão que renderiza no celular |
 | [Foto de perfil e thumbnail](docs/foto-de-perfil.md) | sem sharp/jimp, escada contra o erro 406 |
 | [Resolvedor LID](docs/resolvedor-lid.md) | conversão LID ↔ número sem inventar nada |
+| [Refresh de sessão](docs/refresh-sessao-retry.md) | workaround opt-in pro retry que não entrega na 7.3.x (issue #3556) |
 | [View-once indisponível](docs/view-once.md) | aviso honesto quando o servidor reteve |
 | [Pacer / fila por chat](docs/pacer-fila-por-chat.md) | ritmo de envio por conversa, opt-in |
 

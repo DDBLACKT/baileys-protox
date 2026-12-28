@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.3 — 2026-12-28
+
+- **`sock.fork.refreshSession(jid)`** (novo, opt-in): workaround pro
+  bug relatado em WhiskeySockets/Baileys#3556 — na base 7.3.x o
+  retry pedido pelo destinatário reenvia com a sessão existente e a
+  entrega não se recupera; forçar `assertSessions([jid], true)`
+  antes do envio recuperou nos testes do relator. O helper tem
+  cooldown de 60 s por destinatário e single-flight pra não martelar
+  busca de prekey, e não roda sozinho. Correção de verdade é do
+  upstream (esperada na 7.4.0, ainda não lançada em 28/12 — npm
+  segue 7.3.1). Doc: `docs/refresh-sessao-retry.md`.
+- **CI**: `publish.yml` agora instala as dependências antes de
+  check/teste (antes testava sem a base pinada instalada).
+
+Testado de verdade: check + suíte local com a base 7.3.1 instalada.
+Simulação: socket simulado no helper novo. Só conta real prova:
+recuperação de entrega no destinatário que pede retry.
+
 ## 0.2.2 — 2026-12-25
 
 **Base oficial nova: `@whiskeysockets/baileys` 7.3.0 → 7.3.1** (pin
