@@ -6,10 +6,12 @@
 
 A comunidade relatou no Baileys oficial
 ([WhiskeySockets/Baileys#3174](https://github.com/WhiskeySockets/Baileys/issues/3174),
-7.2.3) que `newsletterMetadata('invite', codigo)` retorna `null` pro
+7.2.3) que `newsletterMetadata('invite', codigo)` retornava `null` pro
 código longo de `whatsapp.com/channel/<codigo>`, mesmo o dado existindo.
 O workaround mostrado na issue é a query MEX manual, lendo o JID do
-resultado em JSON ou binário.
+resultado em JSON ou binário. Na **base 7.4.0 o oficial voltou a
+resolver o link de convite** (PR #3594); o helper continua tentando o
+oficial primeiro e a query MEX virou só fallback.
 
 No Protox:
 
@@ -28,9 +30,12 @@ decodifica Argo inteiro.
 
 ## Mensagens duplicadas (reentrega)
 
-Reentregas podem duplicar `messages.upsert`
-([#2123](https://github.com/WhiskeySockets/Baileys/issues/2123); PR
-#3116 tenta derrubar antes do upsert, ainda aberto). Na camada do fork
+Na **base 7.4.0 a reentrega não chega segunda vez** em
+`messages.upsert` — o oficial derruba antes (o relato original é o
+[#2123](https://github.com/WhiskeySockets/Baileys/issues/2123)).
+Duplicada ainda pode vir de history sync parcial após reconectar e de
+fontes próprias do bot, então o filtro explícito continua útil. Na
+camada do fork
 não dá pra interceptar o evento dos seus listeners com segurança, então
 o filtro é explícito:
 

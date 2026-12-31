@@ -359,7 +359,7 @@ export declare function ctaUrlContent(card: {
   footer?: string;
   buttonText: string;
   url: string;
-  /** true: botão abre no navegador interno do WhatsApp (formato provado em aparelho real). */
+  /** true: botão abre no navegador interno do WhatsApp (formato provado em aparelho real; na base 7.4.0 o oficial tem webview tipado, mas sem webview_presentation — ver docs). */
   webview?: boolean;
 }): Record<string, unknown>;
 
@@ -414,3 +414,21 @@ export interface DecryptStub {
 }
 export declare function classifyDecryptError(texto: unknown): DecryptStub['type'] | null;
 export declare function detectDecryptStub(msg: unknown): DecryptStub | null;
+
+// --- refresh manual de sessão (legado opt-in) -------------------------------
+// Nasceu como workaround do retry que não entregava na base 7.3.x
+// (WhiskeySockets/Baileys#3556). Na base 7.4.0 o oficial corrigiu no
+// núcleo; o helper fica por compatibilidade e recuperação manual.
+export interface SessionRefresher {
+  refreshSession(
+    jid: string,
+    opts?: { force?: boolean }
+  ): Promise<
+    | { refreshed: true; ok: boolean }
+    | { refreshed: false; reason: 'cooldown'; retryInMs: number }
+  >;
+}
+export declare function createSessionRefresher(
+  sock: any,
+  opts?: { cooldownMs?: number; now?: () => number }
+): SessionRefresher;

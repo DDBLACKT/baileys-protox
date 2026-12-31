@@ -8,8 +8,8 @@ Fork fino do [Baileys](https://github.com/WhiskeySockets/Baileys) oficial —
 a proteção é invisível e as funções que todo bot reimplementa já vêm prontas.
 Instale, use e não quebre a cabeça ligando o que já deveria vir ligado.
 
-![versão](https://img.shields.io/badge/vers%C3%A3o-0.2.2-blue)
-![base](https://img.shields.io/badge/base-Baileys%207.3.1-25D366)
+![versão](https://img.shields.io/badge/vers%C3%A3o-0.3.0-blue)
+![base](https://img.shields.io/badge/base-Baileys%207.4.0-25D366)
 ![node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
 [![npm](https://img.shields.io/npm/v/baileys-protox?logo=npm&label=npm)](https://www.npmjs.com/package/baileys-protox)
@@ -43,7 +43,7 @@ npm install baileys-protox
 | Requisito | Detalhe |
 |---|---|
 | Node | 20 ou mais novo |
-| Dependências | só o Baileys oficial, pinado em 7.3.1 |
+| Dependências | só o Baileys oficial, pinado em 7.4.0 |
 | FFmpeg | opcional — só pra foto de perfil/thumbnail sem sharp/jimp (painel de bot normalmente já tem; sem ele, só essa função falha com erro claro) |
 
 ## Exemplo mínimo
@@ -77,7 +77,7 @@ O oficial já tem quase todos os mecanismos — o problema é o padrão vir
 desligado, sem teto ou exigindo fiação manual. Aqui o padrão certo já
 vem ligado:
 
-| Item | Baileys oficial 7.3.1 | Baileys Protox |
+| Item | Baileys oficial 7.4.0 | Baileys Protox |
 |---|---|---|
 | **Botão interativo** | na 7.3.0 o oficial corrigiu o nó `v="9"` e manda botão/lista/offer sozinho | [`sendCtaUrl` / `sendInteractive`](docs/botoes-interativos.md) delega pro `sendMessage` oficial e aceita o formato antigo do fork |
 | **Cache de grupo** | callback vazio, 1 IQ ao vivo por mensagem de grupo até `rate-overlimit` | [cache interno ligado](docs/cache-de-grupo.md): single-flight, invalidação por evento, teto LRU. Seu callback, se fornecer, manda |
@@ -131,7 +131,7 @@ em [docs/README.md](docs/README.md).
 | [Botões interativos](docs/botoes-interativos.md) | botão que renderiza no celular |
 | [Foto de perfil e thumbnail](docs/foto-de-perfil.md) | sem sharp/jimp, escada contra o erro 406 |
 | [Resolvedor LID](docs/resolvedor-lid.md) | conversão LID ↔ número sem inventar nada |
-| [Refresh de sessão](docs/refresh-sessao-retry.md) | workaround opt-in pro retry que não entrega na 7.3.x (issue #3556) |
+| [Refresh de sessão](docs/refresh-sessao-retry.md) | legado opt-in: o retry foi corrigido no núcleo na 7.4.0; helper fica pra recuperação manual |
 | [View-once indisponível](docs/view-once.md) | aviso honesto quando o servidor reteve |
 | [Pacer / fila por chat](docs/pacer-fila-por-chat.md) | ritmo de envio por conversa, opt-in |
 
@@ -165,8 +165,8 @@ Por ser um fork fino — camada própria em `src/` sobre o oficial pinado
 como dependência, sem reescrever cripto, protocolo nem formato de
 sessão — acompanhar é rápido: trocar o pin, rodar `npm test` e conferir
 o que o oficial já corrigiu. Vendorizar o código inteiro só criaria
-divergência e atraso de segurança — o oficial lançou duas correções de
-segurança só em dezembro/2026, e acompanhar rápido é parte do valor
+divergência e atraso de segurança — o oficial lançou correções de
+segurança seguidas em dezembro/2026, e acompanhar rápido é parte do valor
 deste fork. Ver [Publicação e versões](docs/publicacao-e-versoes.md).
 
 ## O que NÃO entra

@@ -1,11 +1,12 @@
-// Workaround opt-in para o retry que não recupera a entrega na base
-// 7.3.x (issue WhiskeySockets/Baileys#3556, relatada em 2026-12-28):
-// o destinatário pede retry, a base reenvia com a sessão existente e
-// nada chega; forçar assertSessions([jid], true) antes do envio
-// recuperou a entrega nos testes do relator. Isto NÃO é a correção
-// do núcleo (essa vem no upstream/7.4.0) e NÃO roda sozinho: é um
-// helper manual com freio, pra quem bateu no sintoma chamar antes de
-// reenviar, sem martelar busca de prekey a cada mensagem.
+// Refresh manual de sessão, opt-in. Nasceu como workaround pro retry
+// que não recuperava a entrega na base 7.3.x (issue
+// WhiskeySockets/Baileys#3556): forçar assertSessions([jid], true)
+// antes do envio recuperou a entrega nos testes do relator. Na base
+// 7.4.0 o oficial corrigiu o retry/sessão no núcleo (PR #3593), então
+// no caminho normal este helper não é mais necessário. Ele fica por
+// compatibilidade de API e como ferramenta manual de recuperação
+// (sessão suspeita pra um destinatário específico), com cooldown e
+// single-flight pra não martelar busca de prekey. Não roda sozinho.
 export function createSessionRefresher(sock, { cooldownMs = 60_000, now = Date.now } = {}) {
   const last = new Map(); // jid -> timestamp do último refresh forçado
   const inflight = new Map(); // jid -> Promise em andamento (single-flight)

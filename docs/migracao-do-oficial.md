@@ -7,7 +7,7 @@
 Troca drop-in: você muda o import, mantém a mesma config, a **mesma
 sessão (sem reparear)** e o mesmo código de bot. As opções do fork
 entram no segundo argumento, quando você quiser. Por baixo, o fork é
-uma camada fina sobre o oficial pinado (7.3.1) — não reescreve cripto,
+uma camada fina sobre o oficial pinado (7.4.0) — não reescreve cripto,
 protocolo nem formato de sessão, e a autenticação continua sendo a do
 oficial.
 
@@ -58,7 +58,7 @@ outro auth state do oficial que você já use) continua vindo do
 
 Sem você configurar nada no segundo argumento:
 
-| Item | Oficial 7.3.1 | Ao migrar |
+| Item | Oficial 7.4.0 | Ao migrar |
 |---|---|---|
 | Reconexão | socket morre a cada queda; seu código reconecta | embutida: backoff + jitter, para em 401/403/411/440, QR esgotado sem loop — [reconexão](reconexao.md) |
 | Primeiro `connect()` | automático (`autoConnect`) | fork chama por você (`autoConnect: false` + política); `manualConnect: true` se quiser chamar |
@@ -136,7 +136,7 @@ Mais em [FAQ de erros](faq-de-erros.md).
 
 ## Limites honestos
 
-- A base é o oficial **pinado** (7.3.1): correção nova do upstream só
+- A base é o oficial **pinado** (7.4.0): correção nova do upstream só
   entra quando o pin subir e os testes passarem — ver
   [publicação e versões](publicacao-e-versoes.md). Se você depende de
   algo de uma versão mais nova do oficial, confira antes de migrar.

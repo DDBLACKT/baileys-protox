@@ -1,9 +1,10 @@
 // Canal (newsletter) por link: a comunidade relatou (WhiskeySockets/Baileys
-// #3174, 7.2.3) que newsletterMetadata('invite', codigo) retorna null pro
+// #3174, 7.2.3) que newsletterMetadata('invite', codigo) retornava null pro
 // código longo de whatsapp.com/channel/<codigo>, mesmo o dado existindo —
-// a query MEX manual devolve o JID. Aqui: tenta o oficial primeiro; se
-// voltar null, faz a mesma query MEX e procura o JID no resultado em JSON
-// ou binário. Sem query_id conhecido, não chuta: retorna null.
+// a query MEX manual devolvia o JID. Na base 7.4.0 o oficial voltou a
+// resolver o convite (PR #3594), então aqui o oficial é tentado primeiro e
+// a query MEX fica só como fallback se voltar null, procurando o JID no
+// resultado em JSON ou binário. Sem query_id conhecido, não chuta: null.
 export function extractChannelInvite(input) {
   const texto = String(input || '').trim();
   const link = texto.match(/whatsapp\.com\/channel\/([\w-]+)/i);

@@ -122,7 +122,7 @@ prometa "resolver" 463.
 
 ## `ERESOLVE` com better-sqlite3 13
 
-O Baileys 7.3.1 declara peer opcional `better-sqlite3 ^11 || ^12.11.1`
+O Baileys 7.4.0 declara peer opcional `better-sqlite3 ^11 || ^12.11.1 || ^13`
 ([#3217](https://github.com/WhiskeySockets/Baileys/issues/3217)); app que
 já usa better-sqlite3 13 não instala sem override no **seu** package.json:
 

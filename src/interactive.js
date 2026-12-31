@@ -77,9 +77,13 @@ export async function sendInteractive(sock, jid, content, options = {}, deps = {
 // (Android, conta comum, 2026-12-22, laboratório do FRIEREN BOT):
 // cta_url cru com webview_interaction + webview_presentation 'full',
 // que abre o link no navegador INTERNO do WhatsApp. Sem a opção, o
-// cta_url tipado abre no navegador externo. O botão open_webview, que
-// seria o caminho "oficial" pra isso, foi aceito pelo servidor mas
-// descartado em silêncio pelo cliente nesse mesmo teste — não use.
+// cta_url tipado abre no navegador externo. Na base 7.4.0 o oficial
+// ganhou webview: true no cta_url tipado, mas emite só
+// webview_interaction, sem o webview_presentation 'full' do formato
+// provado — delegar pro tipado muda o payload sem prova em aparelho,
+// então o formato cru fica até o reteste no aparelho aprovar a troca.
+// O botão open_webview foi aceito pelo servidor mas descartado em
+// silêncio pelo cliente no teste de 2026-12-22 — não use.
 export function ctaUrlContent({ title, subtitle, body, footer, buttonText, url, webview }) {
   const button = webview
     ? { name: 'cta_url', params: {

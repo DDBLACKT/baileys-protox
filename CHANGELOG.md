@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.3.0 — 2026-12-31
+
+**Base oficial nova: `@whiskeysockets/baileys` 7.3.1 → 7.4.0** (pin
+exato). Bump minor do fork: a API da camada não quebra, mas o
+comportamento herdado muda bastante — é a maior release do oficial
+(mais de 100 correções), com correção de segurança e nada removido da
+API pública. Não precisa parear de novo.
+
+- **Segurança (GHSA-fx4p-8mp6-vxg4)**: base64 malformado em
+  thumbnail/JSON de mensagem vindo de outra pessoa podia vazar memória
+  do processo (texto, chaves de sessão, tokens) pra quem recebe;
+  afetava a 7.3.1 e versões antigas. Correção herdada da base, sem
+  mudança de código aqui. Dependências conferidas na instalação:
+  `ws@8.23.4` (a base pede `^8.23.4`; abaixo disso há quatro formas de
+  sobrecarregar/derrubar o processo via WebSocket) e
+  `protococktail@3.1060740457.2`. Versão embutida do WhatsApp Web:
+  `2.3000.1060740457`.
+- **Comportamento herdado que muda** (nada removido da API): edição que
+  chega junto da mensagem vem separada em `messages.update`; reentrega
+  não chega segunda vez em `messages.upsert`; nota de voz ouvida em
+  grupo usa `playedTimestamp`; mudança própria em grupo LID vem
+  `fromMe: true`; history sync pode duplicar em parte após reconectar
+  (store próprio tem que guardar campo desconhecido); pedido esperando
+  quando a conexão cai falha na hora; `connection: 'close'` espera
+  salvar tokens de contato (até 30 s se o key store travar); erro em
+  listener `connection.update`/`creds.update` no login é logado e o
+  login continua; log com menos campos; retry para em 5; botão de
+  pagamento com parâmetro cru sai com o nome do próprio flow
+  (`nativeFlow.bizMode: 'compat'` volta o antigo); `connection: 'open'`
+  vem um round-trip antes.
+- **Helpers que o oficial absorveu — revisados, nenhum removido**
+  (remover quebraria API; legado sai só em major com aviso):
+  `refreshSession` vira legado opt-in (retry/sessão corrigido no
+  núcleo, PR #3593; fica pra recuperação manual);
+  `resolveChannelJid` continua tentando o oficial primeiro — que na
+  7.4.0 voltou a resolver link de convite (PR #3594) — e a query MEX
+  vira só fallback; `SeenMessages` continua útil pra duplicada de
+  history sync parcial; `sendCtaUrl` com `webview: true` mantém o
+  formato cru provado em aparelho (`webview_presentation: 'full'`),
+  porque o `webview` tipado novo do oficial emite só
+  `webview_interaction` — delegar muda o payload sem prova, então só
+  depois do reteste em aparelho.
+- **Tipos**: `createSessionRefresher` era exportado sem declaração no
+  `index.d.ts`; agora tem tipo (e nota de legado).
+- **Publicação**: primeira versão preparada pra **trusted publishing**
+  (GitHub Actions + OIDC, sem token, provenance automática). Workflow
+  atualizado (actions v6, npm ≥ 11.15, instala a base antes de
+  check/teste, confere o tarball, disparo por tag `v*` ou manual).
+  A configuração do trusted publisher no npm é passo do autor com 2FA
+  interativo (token que bypassa 2FA recebe 403 em governança) e a
+  primeira publicação precisa sair em até 2 dias dela — passo a passo
+  em `docs/publicacao-e-versoes.md`. Até publicar, o `latest` do npm
+  segue `0.2.3`.
+
+Conferido na base instalada: exports que o fork usa
+(`generateWAMessage`, `QueryIds.METADATA`, `useSqliteAuthState`),
+assinaturas de `requestPairingCode`, `assertSessions` e
+`newsletterMetadata` (iguais), peers opcionais (`better-sqlite3`
+ganhou `^13`) e Node ≥ 20.
+
+Testado de verdade: instalação limpa com a base 7.4.0 pinada,
+`npm run check` e suíte local 38/38 (inclui FFmpeg real na foto),
+`ws` resolvido em 8.23.4. Simulação: socket simulado, sem conexão
+real. Só o uso real prova: sessão existente atravessando a troca de
+base, botões/webview renderizando no aparelho na base nova e a
+primeira publicação trusted.
+
 ## 0.2.3 — 2026-12-28
 
 - **`sock.fork.refreshSession(jid)`** (novo, opt-in): workaround pro

@@ -20,26 +20,31 @@ respostas que importam. Esta página existe pra responder direto.
 
 - **Nome:** `baileys-protox` (Baileys Protox) — protótipo em evolução
   contínua, acompanhando as atualizações do Baileys oficial.
-- **Publicado no npm**: `0.1.0` em 2026-12-20, `0.1.1` em 2026-12-21 e
-  `0.2.0` em 2026-12-22 e `0.2.1` em 2026-12-25, em
+- **Publicado no npm**: `0.1.0` em 2026-12-20, `0.1.1` em 2026-12-21,
+  `0.2.0` em 2026-12-22, `0.2.1` e `0.2.2` em 2026-12-25 e `0.2.3` em
+  2026-12-28, em
   [npmjs.com/package/baileys-protox](https://www.npmjs.com/package/baileys-protox),
   instala com `npm install baileys-protox`. O código-fonte e a
   documentação completa vivem no GitHub
   ([DDBLACKT/baileys-protox](https://github.com/DDBLACKT/baileys-protox)).
-- **Versão atual: `0.2.2`** (campo `version` do `package.json`, base
-  oficial 7.3.1) no GitHub; o `latest` do npm segue `0.2.1` até a
-  publicação da 0.2.2.
+- **Versão atual: `0.3.0`** (campo `version` do `package.json`, base
+  oficial 7.4.0). Ela é a primeira versão preparada pra sair por
+  **trusted publishing** (GitHub Actions + OIDC, sem token): o workflow
+  e a tag `v0.3.0` estão prontos e a publicação acontece assim que o
+  trusted publisher estiver configurado na página do pacote no npm
+  (passo do autor, com 2FA — ver Publicação). Até lá, o `latest` do
+  npm segue `0.2.3`.
   `0.x` aqui
   significa exatamente o que o semver diz: API ainda pode mudar sem
   cerimônia.
-- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.3.1`**, sem
-  `^` nem `~` — a dependência é `"7.3.1"` cravada. O fork é uma camada fina
+- **Base oficial pinada exata:** `@whiskeysockets/baileys` **`7.4.0`**, sem
+  `^` nem `~` — a dependência é `"7.4.0"` cravada. O fork é uma camada fina
   em `src/` sobre o oficial; cripto, protocolo e sessão são do oficial, não
   reescritos aqui. Requer Node ≥ 20 (`engines`), é ESM (`"type": "module"`).
 
 ### Por que pin exato
 
-Com `^7.3.1`, um `npm install` futuro poderia puxar uma versão nova do
+Com `^7.4.0`, um `npm install` futuro poderia puxar uma versão nova do
 oficial sem ninguém ter testado o fork contra ela — e comportamento de
 protocolo muda entre versões. Pin exato troca conveniência por previsibilidade:
 todo mundo roda exatamente a base que foi testada, e atualizar a base é um
@@ -74,8 +79,8 @@ pra baixar a versão nova do oficial:
 
 | Item | Valor atual | O que significa |
 | --- | --- | --- |
-| Versão do fork | `0.2.2` (GitHub; npm `latest` ainda `0.2.1`) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
-| Base oficial | `@whiskeysockets/baileys` `7.3.1` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
+| Versão do fork | `0.3.0` (GitHub; npm `latest` ainda `0.2.3` até a publicação trusted) | Semver próprio do fork. `0.x` = API pode mudar; a partir de `1.0.0`, quebra de API pede major. |
+| Base oficial | `@whiskeysockets/baileys` `7.4.0` pinada exata | A versão do oficial que vai dentro. Troca de base é registrada no changelog e, em geral, pede pelo menos bump minor do fork — porque comportamento herdado pode mudar mesmo sem API do fork mudar. |
 | Declaração da base | `package.json` (`dependencies`) + `CHANGELOG.md` | Quem quiser saber "o que tem dentro" olha esses dois lugares; a intenção é que a base apareça também na descrição/release quando houver publicação. |
 | Node | `>=20` | `engines` do `package.json`. |
 | Licença | MIT | Ver abaixo. |
@@ -92,11 +97,27 @@ tarball conferido antes (`npm pack --dry-run`, conteúdo revisado) e conta
 com 2FA. Metadados do `package.json` (`repository`, `homepage`, `bugs`,
 autor, `publishConfig.access: public`) apontam pro GitHub.
 
-Próximo passo de higiene, ainda pendente: **trusted publishing**
-(publicar a partir do GitHub Actions com OIDC, sem token guardado) e
-provenance (atestado de origem do pacote). A configuração é feita pelo
-autor na página do pacote no npm (Settings → Trusted Publisher →
-GitHub Actions, repositório `DDBLACKT/baileys-protox`).
+**Trusted publishing** (publicar a partir do GitHub Actions com OIDC,
+sem token guardado, provenance automática): o workflow
+`.github/workflows/publish.yml` já está pronto (tag `v*` ou disparo
+manual, confere tag = `package.json`, instala a base pinada, roda
+check + testes e só então `npm publish`). Falta o passo que só o autor
+faz, com 2FA interativo — token que bypassa 2FA recebe 403 do npm em
+operação de governança, então não dá pra automatizar:
+
+1. npmjs.com → pacote `baileys-protox` → **Settings → Trusted
+   publishing** → GitHub Actions.
+2. Organization or user: `DDBLACKT` · Repository: `baileys-protox` ·
+   Workflow filename: `publish.yml` (só o nome, sem caminho) ·
+   Environment: deixar vazio.
+3. Allowed actions: marcar **Allow `npm publish`** (sem isso, config
+   nova só permite staged publishing e o workflow falha).
+4. Salvar e, **em até 2 dias**, disparar a publicação da `0.3.0`
+   (tag `v0.3.0`): configuração nova que não completa a primeira
+   publicação em 2 dias expira e precisa ser refeita.
+5. Depois da primeira publicação trusted confirmada: Settings →
+   Publishing access → **Require two-factor authentication and
+   disallow tokens**, e revogar o token granular antigo.
 
 ### Arquivos que vão no pacote
 

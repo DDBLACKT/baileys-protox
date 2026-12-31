@@ -72,7 +72,7 @@ pedido de mensagem enviada por você não recebe mensagem recebida com
 o mesmo id, e vice-versa. Se o pedido não informa `fromMe`, devolve
 o que tiver.
 
-### Status pra pessoas selecionadas e o reenvio (base 7.3.1)
+### Status pra pessoas selecionadas e o reenvio (desde a base 7.3.1)
 
 Desde a base 7.3.1 o oficial confere se quem pediu o reenvio (retry) era
 destinatário de verdade antes de reenviar grupo/status/reação

@@ -5,7 +5,7 @@
 ## O que é
 
 Envio de mensagem interativa (cartão com botão) que **renderiza no
-celular** de quem recebe. Na base atual (Baileys oficial 7.3.1) quem faz
+celular** de quem recebe. Na base atual (Baileys oficial 7.4.0) quem faz
 o trabalho é o próprio oficial; o fork oferece o atalho e aceita o
 formato antigo dele.
 
@@ -98,7 +98,10 @@ Isso monta o botão `cta_url` cru com `webview_interaction: true` e
 `webview_presentation: 'full'` — formato **provado em aparelho real**
 (Android, conta comum, 22/12/2026, no laboratório do FRIEREN BOT: o
 cartão chegou e o botão abriu o link dentro do WhatsApp). Sem a opção,
-o `cta_url` abre fora. Não confunda com o botão `open_webview`: nesse
+o `cta_url` abre fora. Na base 7.4.0 o oficial ganhou `webview: true`
+no `cta_url` tipado, mas emite só `webview_interaction`, sem o
+`webview_presentation: 'full'` do formato provado — o fork mantém o
+formato cru até o reteste em aparelho aprovar delegar pro tipado. Não confunda com o botão `open_webview`: nesse
 mesmo teste ele foi aceito pelo servidor e **descartado em silêncio**
 pelo cliente (reação e nenhuma mensagem).
 

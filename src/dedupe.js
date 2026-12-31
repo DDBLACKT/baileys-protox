@@ -1,8 +1,8 @@
-// Mensagem reentregue duplicada: a comunidade relata duplicadas em
-// messages.upsert (ex.: WhiskeySockets/Baileys #2123; PR #3116 tenta
-// derrubar a reentrega antes do upsert, ainda aberto). Na camada do fork
-// não dá pra interceptar o evento dos outros listeners com segurança,
-// então o helper é explícito: filtre antes de processar.
+// Mensagem duplicada: na base 7.4.0 a reentrega não chega segunda vez em
+// messages.upsert (o oficial derruba antes), mas duplicada ainda pode vir
+// de history sync parcial após reconectar e de fontes próprias do bot.
+// Na camada do fork não dá pra interceptar o evento dos outros listeners
+// com segurança, então o helper segue explícito: filtre antes de processar.
 // Chave = remoteJid + id + participant (a mesma id em chats diferentes
 // não colide; fromMe diferente da mesma mensagem conta como duplicada).
 import { LruCache } from './lru.js';
