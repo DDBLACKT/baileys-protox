@@ -1,9 +1,18 @@
 name: Publicar no npm
 
+# Trusted publishing (OIDC): sem token guardado. A configuracao no npm
+# (Settings -> Trusted publishing -> GitHub Actions, DDBLACKT/baileys-protox,
+# publish.yml, Allow npm publish) e feita pelo autor com 2FA; config nova
+# precisa completar a primeira publicacao em ate 2 dias ou expira.
+# Disparo: tag vX.Y.Z (conferida contra o package.json) ou manual
+# (workflow_dispatch) pra republicar a versao que esta na main apos
+# configurar o trusted publisher.
+
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,12 +22,18 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
-      - name: Conferir se a tag bate com a versão do package.json
+          package-manager-cache: false
+      - name: npm compativel com trusted publishing (>= 11.5.1)
+        run: |
+          npm install -g "npm@^11.15.0"
+          npm --version
+      - name: Conferir se a tag bate com a versao do package.json
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           PKG="$(node -p "require('./package.json').version")"
@@ -32,4 +47,6 @@ jobs:
         run: npm install --no-audit --no-fund
       - run: npm run check
       - run: npm test
+      - name: Conferir o tarball (sem segredo, sem sessao, sem node_modules)
+        run: npm pack --dry-run
       - run: npm publish --access public
